@@ -7,83 +7,242 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0d0f14;
-      --card: #161922;
-      --card-hover: #1c202b;
-      --border: #262b38;
-      --text: #e2e8f0;
+      --bg: #080c12;
+      --card: #0e141e;
+      --card-hover: #131b28;
+      --border: #1e293b;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #8b5cf6;
+      --accent: #eab308;
       --danger: #ef4444;
       --success: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 80px; }
-    .container { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #131c2c 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 90px;
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 
-    header { border-bottom: 1px solid var(--border); padding: 28px 0; margin-bottom: 36px; }
-    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
-    .brand span { color: var(--accent); }
-    .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
-    .btn:hover { background: var(--card-hover); border-color: #3f475e; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 18px 0 8px;
+    }
+    .brand-mini {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .brand-mini span { color: var(--accent); }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--card-hover); border-color: #334155; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #090d16;
+      font-weight: 700;
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
     .btn-danger { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
     .btn-success { background: rgba(16,185,129,0.15); border-color: var(--success); color: #6ee7b7; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
 
     .user-chip {
-      background: rgba(139, 92, 246, 0.12);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #fff;
-      padding: 6px 14px;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: #fef08a;
+      padding: 5px 13px;
       border-radius: 99px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
     }
-    .user-chip:hover { background: rgba(139, 92, 246, 0.22); }
+    .user-chip:hover { background: rgba(234, 179, 8, 0.2); }
     .user-chip.admin-chip {
-      background: rgba(251, 191, 36, 0.14);
-      border-color: rgba(251, 191, 36, 0.45);
-      color: #fde68a;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #fde047;
     }
 
-    .hero { margin-bottom: 36px; }
-    .hero h1 { font-size: 1.8rem; margin-bottom: 8px; }
-    .hero p { color: var(--muted); font-size: 0.95rem; }
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 26px auto 46px;
+    }
+    .hero-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: -0.4px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin: 0 auto;
+    }
 
-    .feed { display: flex; flex-direction: column; gap: 22px; }
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 740px) {
+      .feed { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.7rem; }
+    }
+
     .post-card {
-      background: var(--card);
+      background: linear-gradient(180deg, rgba(19, 27, 40, 0.92) 0%, rgba(11, 16, 25, 0.98) 100%);
       border: 1px solid var(--border);
-      border-right: 4px solid var(--card-accent, var(--accent));
-      border-radius: 14px;
-      padding: 24px;
-      transition: transform 0.2s, background 0.2s;
+      border-radius: 18px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
       position: relative;
     }
-    .post-card:hover { background: var(--card-hover); transform: translateY(-2px); }
-    .post-header { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
-    .post-logo { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #0d0f14; border: 1px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem; color: var(--card-accent, var(--accent)); }
-    .post-title { font-size: 1.25rem; font-weight: 700; color: #fff; }
-    .post-meta { display: flex; gap: 10px; align-items: center; font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .badge { background: rgba(255,255,255,0.06); padding: 2px 10px; border-radius: 99px; font-size: 0.78rem; color: var(--card-accent, var(--accent)); border: 1px solid rgba(255,255,255,0.08); }
-    .post-desc { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px; white-space: pre-line; }
-    .post-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; font-size: 0.85rem; }
-    .post-link { color: var(--card-accent, var(--accent)); text-decoration: none; font-weight: 600; }
-    .post-link:hover { text-decoration: underline; }
+    .post-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.65);
+    }
 
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 32px; display: none; }
+    .post-icon-wrap {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      color: var(--card-accent, var(--accent));
+    }
+    .post-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .post-category-kicker {
+      font-size: 0.74rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--card-accent, var(--accent));
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .post-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .post-divider {
+      width: 72px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+      margin: 0 auto 14px;
+    }
+    .post-desc {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+    .post-meta-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .post-footer {
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      padding-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .post-link {
+      display: inline-block;
+      background: var(--card-accent, var(--accent));
+      color: #090d16;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 6px 16px;
+      border-radius: 8px;
+      transition: opacity 0.2s;
+    }
+    .post-link:hover { opacity: 0.9; }
+
+    .feed-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      background: rgba(14, 20, 30, 0.6);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 0 auto 34px;
+      max-width: 780px;
+      display: none;
+    }
     .panel.active { display: block; }
-    .panel h2 { font-size: 1.2rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .admin-item { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 12px; }
@@ -96,19 +255,23 @@
 </head>
 <body>
 
-<header>
-  <div class="container nav">
-    <div class="brand">VITR<span>INO</span></div>
-    <div id="auth-buttons" style="display:flex; gap:8px; align-items:center;">
-      <button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
+<div class="container">
+  <div class="topbar">
+    <div class="brand-mini">VITR<span>INO</span></div>
+    <div id="auth-buttons" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-sm" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
     </div>
   </div>
-</header>
 
-<main class="container">
   <div class="hero">
-    <h1>نمایش پیج کاری کاربران</h1>
-    <p>معرفی پروژه‌ها، خدمات و تخصص‌ها. ثبت‌نام کنید، کارتان را ثبت کنید تا پس از بررسی و طراحی گرافیک اختصاصی منتشر شود.</p>
+    <div class="hero-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 4 3 20 21 20 12 4"></polygon>
+      </svg>
+    </div>
+    <div class="hero-kicker">VITRINO SHOWCASE</div>
+    <h1>ویترین کارها و تخصص‌های کاربران</h1>
+    <p>معرفی پروژه‌ها، خدمات و مهارت‌ها. ثبت‌نام کنید و کار خود را ثبت کنید تا پس از بررسی و طراحی اختصاصی در ویترین مرکزی منتشر شود.</p>
   </div>
 
   <div id="auth-panel" class="panel">
@@ -165,7 +328,7 @@
       </div>
       <div class="form-group">
         <label>رنگ تم کارت شما</label>
-        <input type="color" id="post-color" value="#8b5cf6" style="height:42px; padding:4px;" />
+        <input type="color" id="post-color" value="#eab308" style="height:42px; padding:4px;" />
       </div>
     </div>
     <button class="btn btn-primary" onclick="submitPost()">ارسال برای بررسی و انتشار</button>
@@ -186,9 +349,9 @@
   </div>
 
   <div id="feed" class="feed">
-    <p style="color:var(--muted);">در حال دریافت لیست...</p>
+    <p class="feed-empty">در حال دریافت لیست...</p>
   </div>
-</main>
+</div>
 
 <script>
   const SUPABASE_URL = 'https://mdqfhjwhsjmhkquusppx.supabase.co';
@@ -275,7 +438,7 @@
   function updateHeaderUI() {
     const container = document.getElementById('auth-buttons');
     if (!currentUser) {
-      container.innerHTML = `<button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
+      container.innerHTML = `<button class="btn btn-sm" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
       return;
     }
 
@@ -320,30 +483,74 @@
     loadPosts();
   }
 
-  function renderPostCard(p) {
-    if (p.custom_html && p.custom_html.trim()) {
-      return `<div class="post-card" style="${p.custom_css || ''}">${p.custom_html}</div>`;
+  function buildAutoLogoSvg(post) {
+    const text = `${post.category || ''} ${post.title || ''} ${post.description || ''}`.toLowerCase();
+
+    if (/برنامه|وب|کد|سایت|اپ|ربات|فرانت|بکند|code|web|dev|bot|app/.test(text)) {
+      return `
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>`;
+    }
+
+    if (/طراحی|گرافیک|لوگو|ui|ux|برند|عکس|تصویر|design|graphic/.test(text)) {
+      return `
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+        </svg>`;
+    }
+
+    if (/محتوا|ترجمه|نویسندگی|مقاله|زبان|ادیت|تدوین|content|translate/.test(text)) {
+      return `
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>`;
+    }
+
+    if (/فروشگاه|فروش|محصول|خدمات|سفارش|shop|store/.test(text)) {
+      return `
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>`;
     }
 
     return `
-      <article class="post-card" style="--card-accent: ${p.theme_color || '#8b5cf6'}; ${p.custom_css || ''}">
-        <div class="post-header">
-          ${p.image_url
-            ? `<img src="${p.image_url}" class="post-logo" alt="${p.title}" />`
-            : `<div class="post-logo">${p.title.charAt(0)}</div>`
-          }
-          <div>
-            <div class="post-title">${p.title} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</div>
-            <div class="post-meta">
-              <span class="badge">${p.category}</span>
-              <span>توسط @${p.username}</span>
-            </div>
-          </div>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>`;
+  }
+
+  function renderPostLogo(post) {
+    if (post.image_url && post.image_url.trim()) {
+      return `<img src="${post.image_url}" class="post-logo-img" alt="${post.title}" />`;
+    }
+    return buildAutoLogoSvg(post);
+  }
+
+  function renderPostCard(p) {
+    if (p.custom_html && p.custom_html.trim()) {
+      return `<div class="post-card" style="--card-accent: ${p.theme_color || '#eab308'}; ${p.custom_css || ''}">${p.custom_html}</div>`;
+    }
+
+    return `
+      <article class="post-card" style="--card-accent: ${p.theme_color || '#eab308'}; ${p.custom_css || ''}">
+        <div>
+          <div class="post-icon-wrap">${renderPostLogo(p)}</div>
+          <div class="post-category-kicker">${p.category}</div>
+          <h2 class="post-title">${p.title} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
+          <div class="post-divider"></div>
+          <div class="post-desc">${p.description}</div>
         </div>
-        <div class="post-desc">${p.description}</div>
-        <div class="post-footer">
-          <span style="color:var(--muted);">${new Date(p.created_at).toLocaleDateString('fa-IR')}</span>
-          ${p.contact_link ? `<a href="${p.contact_link}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>` : ''}
+        <div>
+          <div class="post-meta-line">@${p.username} · ${new Date(p.created_at).toLocaleDateString('fa-IR')}</div>
+          <div class="post-footer">
+            ${p.contact_link ? `<a href="${p.contact_link}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>` : '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>'}
+          </div>
         </div>
       </article>
     `;
@@ -352,11 +559,11 @@
   async function loadPosts() {
     const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
     const feed = document.getElementById('feed');
-    if (error) { feed.innerHTML = '<p>خطا در دریافت اطلاعات.</p>'; return; }
+    if (error) { feed.innerHTML = '<p class="feed-empty">خطا در دریافت اطلاعات.</p>'; return; }
 
     const visiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
     if (visiblePosts.length === 0) {
-      feed.innerHTML = '<p style="color:var(--muted);">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
+      feed.innerHTML = '<p class="feed-empty">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
       return;
     }
 
@@ -380,7 +587,7 @@
       `کاربر: @${post.username}`,
       `عنوان: ${post.title}`,
       `دسته‌بندی: ${post.category}`,
-      `رنگ پیشنهادی: ${post.theme_color || '#8b5cf6'}`,
+      `رنگ پیشنهادی: ${post.theme_color || '#eab308'}`,
       `لینک ارتباطی: ${post.contact_link || 'ندارد'}`,
       `توضیحات: ${post.description}`
     ].join('\n');
@@ -408,7 +615,7 @@
       custom_html: document.getElementById(`html-${id}`).value
     };
 
-    box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
+    box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
     box.classList.add('active');
   }
 
@@ -434,15 +641,15 @@
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#8b5cf6'}
+          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#eab308'}
         </p>
         <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${p.description}</p>
         ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">لینک: ${p.contact_link}</p>` : ''}
 
         <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL)" style="margin-bottom:6px;" />
-          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (مثلاً: background: linear-gradient(135deg, #1e1b4b, #0f172a);)" style="margin-bottom:6px;" />
-          <textarea id="html-${p.id}" rows="4" placeholder="کد HTML اختصاصی کارت (اگر خالی بماند، قالب پیش‌فرض کارت استفاده می‌شود)">${p.custom_html || ''}</textarea>
+          <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
+          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
+          <textarea id="html-${p.id}" rows="4" placeholder="کد HTML اختصاصی کارت (اختیاری)">${p.custom_html || ''}</textarea>
         </div>
 
         <div class="admin-actions">
