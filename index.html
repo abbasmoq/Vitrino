@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Twilight Showcase | ویترین کسب‌وکارها و پروژه‌ها</title>
+  <title>Vitrino | نمایش پیج کاری کاربران</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -20,8 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 80px; }
     .container { max-width: 780px; margin: 0 auto; padding: 0 20px; }
-    
-    /* هدر */
+
     header { border-bottom: 1px solid var(--border); padding: 28px 0; margin-bottom: 36px; }
     .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
@@ -34,12 +33,10 @@
     .btn-success { background: rgba(16,185,129,0.15); border-color: var(--success); color: #6ee7b7; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
-    /* بخش معرفی بالای صفحه */
     .hero { margin-bottom: 36px; }
     .hero h1 { font-size: 1.8rem; margin-bottom: 8px; }
     .hero p { color: var(--muted); font-size: 0.95rem; }
 
-    /* کارت‌های ویترین (طولانی و عمودی) */
     .feed { display: flex; flex-direction: column; gap: 22px; }
     .post-card {
       background: var(--card);
@@ -61,7 +58,6 @@
     .post-link { color: var(--card-accent, var(--accent)); text-decoration: none; font-weight: 600; }
     .post-link:hover { text-decoration: underline; }
 
-    /* پنل و فرم‌ها */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 32px; display: none; }
     .panel.active { display: block; }
     .panel h2 { font-size: 1.2rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -70,8 +66,7 @@
     input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    
-    /* تب‌های پنل مدیریت */
+
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .admin-item { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 12px; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -83,7 +78,7 @@
 
 <header>
   <div class="container nav">
-    <div class="brand">TWILIGHT <span>SHOWCASE</span></div>
+    <div class="brand">VITR<span>INO</span></div>
     <div id="auth-buttons" style="display:flex; gap:8px; align-items:center;">
       <button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
     </div>
@@ -92,11 +87,10 @@
 
 <main class="container">
   <div class="hero">
-    <h1>ویترین کارها و مهارت‌ها</h1>
+    <h1>نمایش پیج کاری کاربران</h1>
     <p>معرفی پروژه‌ها، خدمات و تخصص‌ها. ثبت‌نام کنید، کارتان را ثبت کنید تا پس از بررسی و طراحی گرافیک اختصاصی منتشر شود.</p>
   </div>
 
-  <!-- پنل ورود / ثبت‌نام ساده -->
   <div id="auth-panel" class="panel">
     <h2>
       <span>ورود یا ساخت حساب جدید</span>
@@ -119,7 +113,6 @@
     <p id="auth-msg" style="margin-top:10px; font-size:0.85rem; color:#fbbf24;"></p>
   </div>
 
-  <!-- پنل ارسال پست جدید برای کاربران -->
   <div id="submit-panel" class="panel">
     <h2>
       <span>معرفی کار یا پروژه جدید</span>
@@ -159,7 +152,6 @@
     <p id="post-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
   </div>
 
-  <!-- پنل مدیریت ادمین -->
   <div id="admin-panel" class="panel">
     <h2>
       <span>پنل مدیریت ادمین</span>
@@ -173,23 +165,20 @@
     <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
   </div>
 
-  <!-- لیست عمومی ویترین -->
   <div id="feed" class="feed">
     <p style="color:var(--muted);">در حال دریافت لیست...</p>
   </div>
 </main>
 
 <script>
-  // ۱. اطلاعات پروژه Supabase خود را اینجا قرار دهید
-  const SUPABASE_URL = 'https://mdqfhjwhsjmhkquusppx.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
+const SUPABASE_URL = 'https://mdqfhjwhsjmhkquusppx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
   let currentProfile = null;
 
-  // تبدیل یوزرنیم ساده به فرمت ایمیل داخلی برای Supabase
-  const toInternalEmail = (username) => `${username.trim().toLowerCase()}@twilight.local`;
+  const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
 
   function togglePanel(id) {
     const el = document.getElementById(id);
@@ -198,30 +187,53 @@
     if (!isVisible) el.classList.add('active');
   }
 
-  // ورود و ثبت‌نام فقط با یوزرنیم و پسورد
   async function handleAuth(mode) {
-    const username = document.getElementById('auth-username').value.trim();
+    const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
     const password = document.getElementById('auth-password').value;
     const msg = document.getElementById('auth-msg');
-    if (!username || password.length < 6) {
-      msg.textContent = 'نام کاربری و رمز حداقل ۶ کاراکتر الزامی است.';
+
+    if (!/^[a-z0-9_]{3,20}$/.test(rawUsername) || password.length < 6) {
+      msg.textContent = 'نام کاربری باید فقط حروف کوچک انگلیسی، عدد یا _ باشد (حداقل ۳ کاراکتر) و رمز حداقل ۶ کاراکتر باشد.';
       return;
     }
+
     msg.textContent = 'لطفاً صبر کنید...';
-    const email = toInternalEmail(username);
+    const email = toInternalEmail(rawUsername);
 
     if (mode === 'signup') {
       const { data, error } = await db.auth.signUp({ email, password });
-      if (error) { msg.textContent = 'خطا: ' + error.message; return; }
-      if (data.user) {
-        await db.from('profiles').insert({ id: data.user.id, username });
-        msg.textContent = 'ثبت‌نام انجام شد! در حال ورود...';
+      if (error) {
+        msg.textContent = 'خطا در ثبت‌نام: ' + error.message;
+        return;
+      }
+
+      if (data.session && data.user) {
+        const { error: profErr } = await db.from('profiles').insert({
+          id: data.user.id,
+          username: rawUsername
+        });
+        if (profErr && !profErr.message.includes('duplicate')) {
+          msg.textContent = 'حساب ساخته شد اما ثبت پروفایل خطا داد: ' + profErr.message;
+          return;
+        }
+        msg.textContent = 'ثبت‌نام انجام شد و وارد شدید!';
         await checkSession();
         togglePanel('auth-panel');
+      } else {
+        msg.textContent = 'حساب ساخته شد؛ اگر وارد نشدید، دکمه «ورود» را بزنید. (در Supabase مطمئن شوید Confirm email خاموش باشد)';
       }
     } else {
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) { msg.textContent = 'نام کاربری یا رمز اشتباه است.'; return; }
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+        return;
+      }
+      if (data.user) {
+        const { data: existingProfile } = await db.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
+        if (!existingProfile) {
+          await db.from('profiles').insert({ id: data.user.id, username: rawUsername });
+        }
+      }
       msg.textContent = '';
       await checkSession();
       togglePanel('auth-panel');
@@ -240,7 +252,7 @@
     const { data: { session } } = await db.auth.getSession();
     if (session) {
       currentUser = session.user;
-      const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+      const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
       currentProfile = data;
     }
     updateHeaderUI();
@@ -262,7 +274,6 @@
     container.innerHTML = html;
   }
 
-  // ارسال پست جدید توسط کاربر
   async function submitPost() {
     const title = document.getElementById('post-title').value.trim();
     const category = document.getElementById('post-category').value;
@@ -286,13 +297,12 @@
     loadPosts();
   }
 
-  // بارگذاری پست‌های عمومی تایید شده
   async function loadPosts() {
     const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
     const feed = document.getElementById('feed');
     if (error) { feed.innerHTML = '<p>خطا در دریافت اطلاعات.</p>'; return; }
 
-    const visiblePosts = posts.filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    const visiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
     if (visiblePosts.length === 0) {
       feed.innerHTML = '<p style="color:var(--muted);">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
       return;
@@ -301,7 +311,7 @@
     feed.innerHTML = visiblePosts.map(p => `
       <article class="post-card" style="--card-accent: ${p.theme_color || '#8b5cf6'}; ${p.custom_css || ''}">
         <div class="post-header">
-          ${p.image_url 
+          ${p.image_url
             ? `<img src="${p.image_url}" class="post-logo" alt="${p.title}" />`
             : `<div class="post-logo">${p.title.charAt(0)}</div>`
           }
@@ -322,7 +332,6 @@
     `).join('');
   }
 
-  // بخش مدیریت ادمین
   async function openAdminPanel() {
     togglePanel('admin-panel');
     await loadAdminData();
