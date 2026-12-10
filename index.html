@@ -302,7 +302,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
       title, category, description, contact_link, theme_color
     });
 
-    if (error) { msg.textContent = 'خطا در ارسال: ' + error.message; return; }
+    ```javascript
+    if (error) {
+      if (error.message && error.message.includes('MAX_POSTS_REACHED')) {
+        msg.textContent = 'شما به سقف مجاز ۳ درخواست رسیده‌اید و امکان ثبت درخواست جدید ندارید.';
+      } else {
+        msg.textContent = 'خطا در ارسال: ' + error.message;
+      }
+      return;
+    }
+    
     msg.textContent = 'پست شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
     document.getElementById('post-title').value = '';
     document.getElementById('post-desc').value = '';
