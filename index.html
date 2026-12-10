@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twilight Showcase | ویترین کسب‌وکارها و پروژه‌ها</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --card: #161922;
+      --card-hover: #1c202b;
+      --border: #262b38;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 80px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+    
+    /* هدر */
+    header { border-bottom: 1px solid var(--border); padding: 28px 0; margin-bottom: 36px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+    .brand span { color: var(--accent); }
+    .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+    .btn:hover { background: var(--card-hover); border-color: #3f475e; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+    .btn-danger { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
+    .btn-success { background: rgba(16,185,129,0.15); border-color: var(--success); color: #6ee7b7; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    /* بخش معرفی بالای صفحه */
+    .hero { margin-bottom: 36px; }
+    .hero h1 { font-size: 1.8rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
+
+    /* کارت‌های ویترین (طولانی و عمودی) */
+    .feed { display: flex; flex-direction: column; gap: 22px; }
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--card-accent, var(--accent));
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.2s, background 0.2s;
+      position: relative;
+    }
+    .post-card:hover { background: var(--card-hover); transform: translateY(-2px); }
+    .post-header { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .post-logo { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #0d0f14; border: 1px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.3rem; color: var(--card-accent, var(--accent)); }
+    .post-title { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    .post-meta { display: flex; gap: 10px; align-items: center; font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .badge { background: rgba(255,255,255,0.06); padding: 2px 10px; border-radius: 99px; font-size: 0.78rem; color: var(--card-accent, var(--accent)); border: 1px solid rgba(255,255,255,0.08); }
+    .post-desc { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 16px; white-space: pre-line; }
+    .post-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; font-size: 0.85rem; }
+    .post-link { color: var(--card-accent, var(--accent)); text-decoration: none; font-weight: 600; }
+    .post-link:hover { text-decoration: underline; }
+
+    /* پنل و فرم‌ها */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 32px; display: none; }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 1.2rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    
+    /* تب‌های پنل مدیریت */
+    .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .admin-item { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 12px; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .status-pending { color: #fbbf24; font-size: 0.8rem; }
+    .status-ok { color: var(--success); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="brand">TWILIGHT <span>SHOWCASE</span></div>
+    <div id="auth-buttons" style="display:flex; gap:8px; align-items:center;">
+      <button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="hero">
+    <h1>ویترین کارها و مهارت‌ها</h1>
+    <p>معرفی پروژه‌ها، خدمات و تخصص‌ها. ثبت‌نام کنید، کارتان را ثبت کنید تا پس از بررسی و طراحی گرافیک اختصاصی منتشر شود.</p>
+  </div>
+
+  <!-- پنل ورود / ثبت‌نام ساده -->
+  <div id="auth-panel" class="panel">
+    <h2>
+      <span>ورود یا ساخت حساب جدید</span>
+      <button class="btn btn-sm" onclick="togglePanel('auth-panel')">بستن</button>
+    </h2>
+    <div class="row">
+      <div class="form-group">
+        <label>نام کاربری (انگلیسی)</label>
+        <input type="text" id="auth-username" placeholder="مثلاً: ali_dev" />
+      </div>
+      <div class="form-group">
+        <label>رمز عبور (حداقل ۶ کاراکتر)</label>
+        <input type="password" id="auth-password" placeholder="******" />
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-primary" onclick="handleAuth('login')">ورود</button>
+      <button class="btn" onclick="handleAuth('signup')">ثبت‌نام سریع</button>
+    </div>
+    <p id="auth-msg" style="margin-top:10px; font-size:0.85rem; color:#fbbf24;"></p>
+  </div>
+
+  <!-- پنل ارسال پست جدید برای کاربران -->
+  <div id="submit-panel" class="panel">
+    <h2>
+      <span>معرفی کار یا پروژه جدید</span>
+      <button class="btn btn-sm" onclick="togglePanel('submit-panel')">بستن</button>
+    </h2>
+    <div class="row">
+      <div class="form-group">
+        <label>عنوان کسب‌وکار یا تخصص</label>
+        <input type="text" id="post-title" placeholder="مثلاً: طراحی رابط کاربری و سایت" />
+      </div>
+      <div class="form-group">
+        <label>دسته‌بندی</label>
+        <select id="post-category">
+          <option value="برنامه‌نویسی و وب">برنامه‌نویسی و وب</option>
+          <option value="طراحی و گرافیک">طراحی و گرافیک</option>
+          <option value="تولید محتوا و ترجمه">تولید محتوا و ترجمه</option>
+          <option value="فروشگاه و خدمات">فروشگاه و خدمات</option>
+          <option value="سایر">سایر</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>توضیحات کامل درباره کار شما</label>
+      <textarea id="post-desc" rows="4" placeholder="توضیح دهید چه خدماتی ارائه می‌دهید..."></textarea>
+    </div>
+    <div class="row">
+      <div class="form-group">
+        <label>لینک ارتباطی (تلگرام، سایت، اینستاگرام)</label>
+        <input type="text" id="post-link" placeholder="https://t.me/username" />
+      </div>
+      <div class="form-group">
+        <label>رنگ تم کارت شما</label>
+        <input type="color" id="post-color" value="#8b5cf6" style="height:42px; padding:4px;" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="submitPost()">ارسال برای بررسی و انتشار</button>
+    <p id="post-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
+  </div>
+
+  <!-- پنل مدیریت ادمین -->
+  <div id="admin-panel" class="panel">
+    <h2>
+      <span>پنل مدیریت ادمین</span>
+      <button class="btn btn-sm" onclick="togglePanel('admin-panel')">بستن</button>
+    </h2>
+    <div class="admin-tabs">
+      <button class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">مدیریت پست‌ها</button>
+      <button class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
+    </div>
+    <div id="admin-posts-list">در حال بارگذاری...</div>
+    <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
+  </div>
+
+  <!-- لیست عمومی ویترین -->
+  <div id="feed" class="feed">
+    <p style="color:var(--muted);">در حال دریافت لیست...</p>
+  </div>
+</main>
+
+<script>
+  // ۱. اطلاعات پروژه Supabase خود را اینجا قرار دهید
+  const SUPABASE_URL = 'https://mdqfhjwhsjmhkquusppx.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let currentProfile = null;
+
+  // تبدیل یوزرنیم ساده به فرمت ایمیل داخلی برای Supabase
+  const toInternalEmail = (username) => `${username.trim().toLowerCase()}@twilight.local`;
+
+  function togglePanel(id) {
+    const el = document.getElementById(id);
+    const isVisible = el.classList.contains('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    if (!isVisible) el.classList.add('active');
+  }
+
+  // ورود و ثبت‌نام فقط با یوزرنیم و پسورد
+  async function handleAuth(mode) {
+    const username = document.getElementById('auth-username').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const msg = document.getElementById('auth-msg');
+    if (!username || password.length < 6) {
+      msg.textContent = 'نام کاربری و رمز حداقل ۶ کاراکتر الزامی است.';
+      return;
+    }
+    msg.textContent = 'لطفاً صبر کنید...';
+    const email = toInternalEmail(username);
+
+    if (mode === 'signup') {
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) { msg.textContent = 'خطا: ' + error.message; return; }
+      if (data.user) {
+        await db.from('profiles').insert({ id: data.user.id, username });
+        msg.textContent = 'ثبت‌نام انجام شد! در حال ورود...';
+        await checkSession();
+        togglePanel('auth-panel');
+      }
+    } else {
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = 'نام کاربری یا رمز اشتباه است.'; return; }
+      msg.textContent = '';
+      await checkSession();
+      togglePanel('auth-panel');
+    }
+  }
+
+  async function logout() {
+    await db.auth.signOut();
+    currentUser = null;
+    currentProfile = null;
+    updateHeaderUI();
+    loadPosts();
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) {
+      currentUser = session.user;
+      const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+      currentProfile = data;
+    }
+    updateHeaderUI();
+    loadPosts();
+  }
+
+  function updateHeaderUI() {
+    const container = document.getElementById('auth-buttons');
+    if (!currentUser || !currentProfile) {
+      container.innerHTML = `<button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
+      return;
+    }
+    let html = `<span style="font-size:0.85rem; color:var(--muted);">سلام، <b style="color:#fff">${currentProfile.username}</b></span>`;
+    html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ ثبت کار جدید</button>`;
+    if (currentProfile.is_admin) {
+      html += `<button class="btn btn-sm" style="border-color:#fbbf24; color:#fbbf24;" onclick="openAdminPanel()">پنل مدیریت</button>`;
+    }
+    html += `<button class="btn btn-sm" onclick="logout()">خروج</button>`;
+    container.innerHTML = html;
+  }
+
+  // ارسال پست جدید توسط کاربر
+  async function submitPost() {
+    const title = document.getElementById('post-title').value.trim();
+    const category = document.getElementById('post-category').value;
+    const description = document.getElementById('post-desc').value.trim();
+    const contact_link = document.getElementById('post-link').value.trim();
+    const theme_color = document.getElementById('post-color').value;
+    const msg = document.getElementById('post-msg');
+
+    if (!title || !description) { msg.textContent = 'عنوان و توضیحات الزامی است.'; return; }
+
+    const { error } = await db.from('posts').insert({
+      user_id: currentUser.id,
+      username: currentProfile.username,
+      title, category, description, contact_link, theme_color
+    });
+
+    if (error) { msg.textContent = 'خطا در ارسال: ' + error.message; return; }
+    msg.textContent = 'پست شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
+    document.getElementById('post-title').value = '';
+    document.getElementById('post-desc').value = '';
+    loadPosts();
+  }
+
+  // بارگذاری پست‌های عمومی تایید شده
+  async function loadPosts() {
+    const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
+    const feed = document.getElementById('feed');
+    if (error) { feed.innerHTML = '<p>خطا در دریافت اطلاعات.</p>'; return; }
+
+    const visiblePosts = posts.filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    if (visiblePosts.length === 0) {
+      feed.innerHTML = '<p style="color:var(--muted);">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
+      return;
+    }
+
+    feed.innerHTML = visiblePosts.map(p => `
+      <article class="post-card" style="--card-accent: ${p.theme_color || '#8b5cf6'}; ${p.custom_css || ''}">
+        <div class="post-header">
+          ${p.image_url 
+            ? `<img src="${p.image_url}" class="post-logo" alt="${p.title}" />`
+            : `<div class="post-logo">${p.title.charAt(0)}</div>`
+          }
+          <div>
+            <div class="post-title">${p.title} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</div>
+            <div class="post-meta">
+              <span class="badge">${p.category}</span>
+              <span>توسط @${p.username}</span>
+            </div>
+          </div>
+        </div>
+        <div class="post-desc">${p.description}</div>
+        <div class="post-footer">
+          <span style="color:var(--muted);">${new Date(p.created_at).toLocaleDateString('fa-IR')}</span>
+          ${p.contact_link ? `<a href="${p.contact_link}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>` : ''}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  // بخش مدیریت ادمین
+  async function openAdminPanel() {
+    togglePanel('admin-panel');
+    await loadAdminData();
+  }
+
+  function switchAdminTab(tab) {
+    document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
+    document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
+  }
+
+  async function loadAdminData() {
+    const { data: posts } = await db.from('posts').select('*').order('created_at', { ascending: false });
+    const { data: users } = await db.from('profiles').select('*').order('created_at', { ascending: false });
+
+    document.getElementById('admin-posts-list').innerHTML = (posts || []).map(p => `
+      <div class="admin-item">
+        <div style="display:flex; justify-content:space-between;">
+          <b>${p.title}</b>
+          <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">ارسال‌کننده: @${p.username} | دسته: ${p.category}</p>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL)" style="margin-bottom:6px;" />
+          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل اختصاصی CSS (مثلاً: background: linear-gradient(...))" />
+        </div>
+        <div class="admin-actions">
+          <button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">تایید و ذخیره تغییرات</button>
+          <button class="btn btn-sm" onclick="adminUpdatePost('${p.id}', false)">لغو انتشار</button>
+          <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${p.id}')">حذف</button>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('admin-users-list').innerHTML = (users || []).map(u => `
+      <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>@${u.username} ${u.is_admin ? '⭐ (ادمین)' : ''}</span>
+        <span style="font-size:0.8rem; color:var(--muted);">${new Date(u.created_at).toLocaleDateString('fa-IR')}</span>
+      </div>
+    `).join('');
+  }
+
+  async function adminUpdatePost(id, approve) {
+    const image_url = document.getElementById(`img-${id}`).value.trim();
+    const custom_css = document.getElementById(`css-${id}`).value.trim();
+    await db.from('posts').update({ is_approved: approve, image_url, custom_css }).eq('id', id);
+    await loadAdminData();
+    await loadPosts();
+  }
+
+  async function adminDeletePost(id) {
+    if (!confirm('این پست حذف شود؟')) return;
+    await db.from('posts').delete().eq('id', id);
+    await loadAdminData();
+    await loadPosts();
+  }
+
+  checkSession();
+</script>
+</body>
+</html>
