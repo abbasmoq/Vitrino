@@ -33,6 +33,24 @@
     .btn-success { background: rgba(16,185,129,0.15); border-color: var(--success); color: #6ee7b7; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
+    .user-chip {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .user-chip:hover { background: rgba(139, 92, 246, 0.22); }
+    .user-chip.admin-chip {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
     .hero { margin-bottom: 36px; }
     .hero h1 { font-size: 1.8rem; margin-bottom: 8px; }
     .hero p { color: var(--muted); font-size: 0.95rem; }
@@ -187,6 +205,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
     if (!isVisible) el.classList.add('active');
   }
 
+  function handleNameClick() {
+    if (currentProfile && currentProfile.is_admin) {
+      openAdminPanel();
+    }
+  }
+
   async function handleAuth(mode) {
     const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
     const password = document.getElementById('auth-password').value;
@@ -207,32 +231,18 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
         return;
       }
 
-      if (data.session && data.user) {
-        const { error: profErr } = await db.from('profiles').insert({
-          id: data.user.id,
-          username: rawUsername
-        });
-        if (profErr && !profErr.message.includes('duplicate')) {
-          msg.textContent = 'حساب ساخته شد اما ثبت پروفایل خطا داد: ' + profErr.message;
-          return;
-        }
-        msg.textContent = 'ثبت‌نام انجام شد و وارد شدید!';
-        await checkSession();
-        togglePanel('auth-panel');
-      } else {
-        msg.textContent = 'حساب ساخته شد؛ اگر وارد نشدید، دکمه «ورود» را بزنید. (در Supabase مطمئن شوید Confirm email خاموش باشد)';
+      if (!data.session) {
+        await db.auth.signInWithPassword({ email, password });
       }
+
+      msg.textContent = '';
+      await checkSession();
+      togglePanel('auth-panel');
     } else {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) {
         msg.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
         return;
-      }
-      if (data.user) {
-        const { data: existingProfile } = await db.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
-        if (!existingProfile) {
-          await db.from('profiles').insert({ id: data.user.id, username: rawUsername });
-        }
       }
       msg.textContent = '';
       await checkSession();
@@ -261,15 +271,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
 
   function updateHeaderUI() {
     const container = document.getElementById('auth-buttons');
-    if (!currentUser || !currentProfile) {
+    if (!currentUser) {
       container.innerHTML = `<button class="btn" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
       return;
     }
-    let html = `<span style="font-size:0.85rem; color:var(--muted);">سلام، <b style="color:#fff">${currentProfile.username}</b></span>`;
+
+    const displayName = currentProfile?.username || currentUser.email.split('@')[0];
+    const isAdmin = Boolean(currentProfile?.is_admin);
+
+    let html = `<button class="user-chip ${isAdmin ? 'admin-chip' : ''}" onclick="handleNameClick()" title="${isAdmin ? 'باز کردن پنل مدیریت' : 'حساب کاربری'}">@${displayName}</button>`;
     html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ ثبت کار جدید</button>`;
-    if (currentProfile.is_admin) {
-      html += `<button class="btn btn-sm" style="border-color:#fbbf24; color:#fbbf24;" onclick="openAdminPanel()">پنل مدیریت</button>`;
-    }
     html += `<button class="btn btn-sm" onclick="logout()">خروج</button>`;
     container.innerHTML = html;
   }
@@ -281,12 +292,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
     const contact_link = document.getElementById('post-link').value.trim();
     const theme_color = document.getElementById('post-color').value;
     const msg = document.getElementById('post-msg');
+    const authorName = currentProfile?.username || currentUser.email.split('@')[0];
 
     if (!title || !description) { msg.textContent = 'عنوان و توضیحات الزامی است.'; return; }
 
     const { error } = await db.from('posts').insert({
       user_id: currentUser.id,
-      username: currentProfile.username,
+      username: authorName,
       title, category, description, contact_link, theme_color
     });
 
