@@ -354,9 +354,18 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
     document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
   }
 
-  async function loadAdminData() {
-    const { data: posts } = await db.from('posts').select('*').order('created_at', { ascending: false });
-    const { data: users } = await db.from('profiles').select('*').order('created_at', { ascending: false });
+async function loadAdminData() {
+    const { data: posts, error: postsErr } = await db
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    const { data: users, error: usersErr } = await db
+      .from('profiles')
+      .select('*');
+
+    console.log('posts:', posts, 'postsErr:', postsErr);
+    console.log('users:', users, 'usersErr:', usersErr);
 
     document.getElementById('admin-posts-list').innerHTML = (posts || []).map(p => `
       <div class="admin-item">
@@ -377,12 +386,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
       </div>
     `).join('');
 
-    document.getElementById('admin-users-list').innerHTML = (users || []).map(u => `
-      <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
-        <span>@${u.username} ${u.is_admin ? '⭐ (ادمین)' : ''}</span>
-        <span style="font-size:0.8rem; color:var(--muted);">${new Date(u.created_at).toLocaleDateString('fa-IR')}</span>
-      </div>
-    `).join('');
+    document.getElementById('admin-users-list').innerHTML = (users || []).length
+      ? users.map(u => `
+          <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>@${u.username} ${u.is_admin ? '⭐ (ادمین)' : ''}</span>
+            <span style="font-size:0.8rem; color:var(--muted);">${u.created_at ? new Date(u.created_at).toLocaleDateString('fa-IR') : 'ثبت‌شده'}</span>
+          </div>
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">هیچ کاربری یافت نشد.</p>';
   }
 
   async function adminUpdatePost(id, approve) {
