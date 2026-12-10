@@ -88,6 +88,8 @@
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .admin-item { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 12px; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .preview-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none; }
+    .preview-box.active { display: block; }
     .status-pending { color: #fbbf24; font-size: 0.8rem; }
     .status-ok { color: var(--success); font-size: 0.8rem; }
   </style>
@@ -195,6 +197,7 @@
 
   let currentUser = null;
   let currentProfile = null;
+  let adminPostsCache = [];
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
 
@@ -317,18 +320,12 @@
     loadPosts();
   }
 
-  async function loadPosts() {
-    const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
-    const feed = document.getElementById('feed');
-    if (error) { feed.innerHTML = '<p>خطا در دریافت اطلاعات.</p>'; return; }
-
-    const visiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
-    if (visiblePosts.length === 0) {
-      feed.innerHTML = '<p style="color:var(--muted);">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
-      return;
+  function renderPostCard(p) {
+    if (p.custom_html && p.custom_html.trim()) {
+      return `<div class="post-card" style="${p.custom_css || ''}">${p.custom_html}</div>`;
     }
 
-    feed.innerHTML = visiblePosts.map(p => `
+    return `
       <article class="post-card" style="--card-accent: ${p.theme_color || '#8b5cf6'}; ${p.custom_css || ''}">
         <div class="post-header">
           ${p.image_url
@@ -349,7 +346,21 @@
           ${p.contact_link ? `<a href="${p.contact_link}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>` : ''}
         </div>
       </article>
-    `).join('');
+    `;
+  }
+
+  async function loadPosts() {
+    const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
+    const feed = document.getElementById('feed');
+    if (error) { feed.innerHTML = '<p>خطا در دریافت اطلاعات.</p>'; return; }
+
+    const visiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    if (visiblePosts.length === 0) {
+      feed.innerHTML = '<p style="color:var(--muted);">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
+      return;
+    }
+
+    feed.innerHTML = visiblePosts.map(renderPostCard).join('');
   }
 
   async function openAdminPanel() {
@@ -360,6 +371,45 @@
   function switchAdminTab(tab) {
     document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
     document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
+  }
+
+  function copyPostBrief(id) {
+    const post = adminPostsCache.find(item => String(item.id) === String(id));
+    if (!post) return;
+    const text = [
+      `کاربر: @${post.username}`,
+      `عنوان: ${post.title}`,
+      `دسته‌بندی: ${post.category}`,
+      `رنگ پیشنهادی: ${post.theme_color || '#8b5cf6'}`,
+      `لینک ارتباطی: ${post.contact_link || 'ندارد'}`,
+      `توضیحات: ${post.description}`
+    ].join('\n');
+
+    navigator.clipboard?.writeText(text);
+    alert('مشخصات درخواست کپی شد؛ می‌توانی مستقیم بفرستی تا کد طراحی اختصاصی کارت ساخته شود.');
+  }
+
+  function togglePreview(id) {
+    const post = adminPostsCache.find(item => String(item.id) === String(id));
+    const box = document.getElementById(`preview-${id}`);
+    if (!post || !box) return;
+
+    const isOpen = box.classList.contains('active');
+    if (isOpen) {
+      box.classList.remove('active');
+      box.innerHTML = '';
+      return;
+    }
+
+    const previewItem = {
+      ...post,
+      image_url: document.getElementById(`img-${id}`).value.trim(),
+      custom_css: document.getElementById(`css-${id}`).value.trim(),
+      custom_html: document.getElementById(`html-${id}`).value
+    };
+
+    box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
+    box.classList.add('active');
   }
 
   async function loadAdminData() {
@@ -375,24 +425,40 @@
     console.log('posts:', posts, 'postsErr:', postsErr);
     console.log('users:', users, 'usersErr:', usersErr);
 
-    document.getElementById('admin-posts-list').innerHTML = (posts || []).map(p => `
+    adminPostsCache = posts || [];
+
+    document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => `
       <div class="admin-item">
-        <div style="display:flex; justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <b>${p.title}</b>
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
-        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">ارسال‌کننده: @${p.username} | دسته: ${p.category}</p>
+        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
+          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#8b5cf6'}
+        </p>
+        <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${p.description}</p>
+        ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">لینک: ${p.contact_link}</p>` : ''}
+
         <div class="form-group" style="margin-top:8px;">
           <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL)" style="margin-bottom:6px;" />
-          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل اختصاصی CSS (مثلاً: background: linear-gradient(...))" />
+          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (مثلاً: background: linear-gradient(135deg, #1e1b4b, #0f172a);)" style="margin-bottom:6px;" />
+          <textarea id="html-${p.id}" rows="4" placeholder="کد HTML اختصاصی کارت (اگر خالی بماند، قالب پیش‌فرض کارت استفاده می‌شود)">${p.custom_html || ''}</textarea>
         </div>
+
         <div class="admin-actions">
-          <button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">تایید و ذخیره تغییرات</button>
-          <button class="btn btn-sm" onclick="adminUpdatePost('${p.id}', false)">لغو انتشار</button>
+          ${!p.is_approved
+            ? `<button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">ذخیره طراحی و انتشار در سایت</button>`
+            : `<button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">بروزرسانی طراحی</button>
+               <button class="btn btn-sm" onclick="adminUpdatePost('${p.id}', false)">لغو انتشار</button>`
+          }
+          <button class="btn btn-sm" onclick="togglePreview('${p.id}')">پیش‌نمایش زنده</button>
+          <button class="btn btn-sm" onclick="copyPostBrief('${p.id}')">کپی اطلاعات درخواست</button>
           <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${p.id}')">حذف</button>
         </div>
+
+        <div id="preview-${p.id}" class="preview-box"></div>
       </div>
-    `).join('');
+    `).join('') || '<p style="color:var(--muted); font-size:0.85rem;">هیچ درخواستی ثبت نشده است.</p>';
 
     document.getElementById('admin-users-list').innerHTML = (users || []).length
       ? users.map(u => `
@@ -407,7 +473,8 @@
   async function adminUpdatePost(id, approve) {
     const image_url = document.getElementById(`img-${id}`).value.trim();
     const custom_css = document.getElementById(`css-${id}`).value.trim();
-    await db.from('posts').update({ is_approved: approve, image_url, custom_css }).eq('id', id);
+    const custom_html = document.getElementById(`html-${id}`).value;
+    await db.from('posts').update({ is_approved: approve, image_url, custom_css, custom_html }).eq('id', id);
     await loadAdminData();
     await loadPosts();
   }
