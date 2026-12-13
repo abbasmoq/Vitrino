@@ -7,25 +7,75 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #080c12;
-      --card: #0e141e;
-      --card-hover: #131b28;
-      --border: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #eab308;
+      --bg: #07090e;
+      --card: rgba(14, 18, 25, 0.82);
+      --card-hover: rgba(20, 27, 39, 0.94);
+      --border: rgba(232, 198, 106, 0.22);
+      --text: #f2eee3;
+      --muted: #aaa79e;
+      --accent: #e8c66a;
       --danger: #ef4444;
-      --success: #10b981;
+      --success: #65d6a0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
     body {
-      background: radial-gradient(circle at 50% 0%, #131c2c 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 50% -10%, #34475a 0, transparent 40%),
+        radial-gradient(circle at 90% 35%, #243d34 0, transparent 34%),
+        linear-gradient(160deg, #11151d, var(--bg) 65%);
       color: var(--text);
-      line-height: 1.7;
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      line-height: 1.75;
       padding-bottom: 90px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: rise linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(105vh) scale(0.4);
+        opacity: 0;
+      }
+      20% { opacity: 0.75; }
+      100% {
+        transform: translateY(-15vh) translateX(35px) scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
     .topbar {
       display: flex;
@@ -33,14 +83,15 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 18px 0 8px;
+      padding: 20px 0 10px;
     }
+
     .brand-mini {
-      font-size: 0.85rem;
-      letter-spacing: 2px;
+      font-size: 0.9rem;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 800;
     }
     .brand-mini span { color: var(--accent); }
 
@@ -49,35 +100,36 @@
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       font-size: 0.88rem;
-      transition: 0.2s;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
     }
-    .btn:hover { background: var(--card-hover); border-color: #334155; }
+    .btn:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-1px); }
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #090d16;
+      background: linear-gradient(135deg, #f4d980, #b99338);
+      border-color: transparent;
+      color: #17140b;
       font-weight: 700;
     }
-    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
-    .btn-danger { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
-    .btn-success { background: rgba(16,185,129,0.15); border-color: var(--success); color: #6ee7b7; }
-    .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
+    .btn-primary:hover { opacity: 0.94; background: linear-gradient(135deg, #f4d980, #b99338); }
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: var(--danger); color: #fca5a5; }
+    .btn-success { background: rgba(101,214,160,0.16); border-color: var(--success); color: #65d6a0; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
 
     .user-chip {
-      background: rgba(234, 179, 8, 0.12);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      color: #fef08a;
-      padding: 5px 13px;
+      background: rgba(232, 198, 106, 0.12);
+      border: 1px solid rgba(232, 198, 106, 0.35);
+      color: #f7e39c;
+      padding: 5px 14px;
       border-radius: 99px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
     }
-    .user-chip:hover { background: rgba(234, 179, 8, 0.2); }
+    .user-chip:hover { background: rgba(232, 198, 106, 0.22); }
     .user-chip.admin-chip {
       background: rgba(251, 191, 36, 0.18);
       border-color: rgba(251, 191, 36, 0.6);
@@ -86,116 +138,137 @@
 
     .hero {
       text-align: center;
-      max-width: 680px;
-      margin: 26px auto 46px;
+      max-width: 660px;
+      margin: 28px auto 48px;
     }
-    .hero-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      color: var(--accent);
+
+    .symbol {
+      width: 96px;
+      height: 86px;
+      margin: 0 auto 14px;
+      display: block;
+      filter: drop-shadow(0 0 20px rgba(232, 198, 106, 0.45));
+      animation: floating 4s ease-in-out infinite;
     }
-    .hero-kicker {
+
+    @keyframes floating {
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .eyebrow {
+      color: var(--success);
+      letter-spacing: 3.5px;
       font-size: 0.75rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--muted);
       margin-bottom: 8px;
+      font-weight: 700;
     }
+
     .hero h1 {
-      font-size: 2.2rem;
+      font-size: clamp(1.9rem, 5vw, 2.75rem);
       font-weight: 800;
-      color: #fff;
+      color: var(--text);
       margin-bottom: 10px;
-      letter-spacing: -0.4px;
+      text-shadow: 0 3px 28px rgba(0, 0, 0, 0.7);
     }
+
     .hero p {
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
+      line-height: 2;
       margin: 0 auto;
     }
 
     .feed {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
+      gap: 22px;
       align-items: stretch;
     }
-    @media (max-width: 740px) {
+
+    @media (max-width: 720px) {
       .feed { grid-template-columns: 1fr; }
-      .hero h1 { font-size: 1.7rem; }
     }
 
     .post-card {
-      background: linear-gradient(180deg, rgba(19, 27, 40, 0.92) 0%, rgba(11, 16, 25, 0.98) 100%);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 24px;
+      border-radius: 22px;
+      padding: 26px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: center;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 0 28px rgba(255, 255, 255, 0.015);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
       position: relative;
     }
+
     .post-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-5px);
+      background: var(--card-hover);
       border-color: var(--card-accent, var(--accent));
-      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 26px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent);
     }
 
     .post-icon-wrap {
-      width: 64px;
-      height: 64px;
+      width: 66px;
+      height: 66px;
       margin: 0 auto 14px;
-      border-radius: 16px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--card-accent, var(--accent)) 20%, transparent);
       overflow: hidden;
       color: var(--card-accent, var(--accent));
     }
+
     .post-logo-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
+
     .post-category-kicker {
       font-size: 0.74rem;
       letter-spacing: 1.5px;
-      text-transform: uppercase;
       color: var(--card-accent, var(--accent));
       font-weight: 700;
       margin-bottom: 6px;
     }
+
     .post-title {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: #fff;
       margin-bottom: 10px;
     }
+
     .post-divider {
-      width: 72px;
+      width: 78px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+      background: linear-gradient(90deg, transparent, rgba(232, 198, 106, 0.45), transparent);
       margin: 0 auto 14px;
     }
+
     .post-desc {
-      color: #cbd5e1;
+      color: #d6d3c9;
       font-size: 0.92rem;
       margin-bottom: 18px;
       white-space: pre-line;
     }
+
     .post-meta-line {
       font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
+
     .post-footer {
-      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      border-top: 1px solid rgba(232, 198, 106, 0.14);
       padding-top: 14px;
       display: flex;
       justify-content: center;
@@ -203,49 +276,60 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+
     .post-link {
       display: inline-block;
       background: var(--card-accent, var(--accent));
-      color: #090d16;
+      color: #14171f;
       text-decoration: none;
       font-weight: 700;
       font-size: 0.84rem;
       padding: 6px 16px;
-      border-radius: 8px;
-      transition: opacity 0.2s;
+      border-radius: 9px;
+      transition: transform 0.2s, opacity 0.2s;
     }
-    .post-link:hover { opacity: 0.9; }
+    .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
 
     .feed-empty {
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
       padding: 36px 16px;
-      background: rgba(14, 20, 30, 0.6);
+      background: var(--card);
       border: 1px dashed var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
     }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 24px;
-      margin: 0 auto 34px;
+      margin: 0 auto 36px;
       max-width: 780px;
+      backdrop-filter: blur(18px);
       display: none;
     }
     .panel.active { display: block; }
     .panel h2 { font-size: 1.15rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; }
+    input, textarea, select {
+      width: 100%;
+      background: rgba(7, 9, 14, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .admin-item { background: var(--bg); border: 1px solid var(--border); padding: 14px; border-radius: 10px; margin-bottom: 12px; }
+    .admin-item { background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 14px; border-radius: 14px; margin-bottom: 12px; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .preview-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none; }
     .preview-box.active { display: block; }
@@ -254,6 +338,8 @@
   </style>
 </head>
 <body>
+
+<div id="particles"></div>
 
 <div class="container">
   <div class="topbar">
@@ -264,12 +350,12 @@
   </div>
 
   <div class="hero">
-    <div class="hero-mark" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polygon points="12 4 3 20 21 20 12 4"></polygon>
-      </svg>
-    </div>
-    <div class="hero-kicker">VITRINO SHOWCASE</div>
+    <svg class="symbol" viewBox="0 0 200 180" aria-label="نشان ویترینو">
+      <polygon points="100,5 52,88 148,88" fill="none" stroke="#e8c66a" stroke-width="8"/>
+      <polygon points="50,92 4,172 96,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
+      <polygon points="150,92 104,172 196,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
+    </svg>
+    <div class="eyebrow">VITRINO SHOWCASE</div>
     <h1>ویترین کارها و تخصص‌های کاربران</h1>
     <p>معرفی پروژه‌ها، خدمات و مهارت‌ها. ثبت‌نام کنید و کار خود را ثبت کنید تا پس از بررسی و طراحی اختصاصی در ویترین مرکزی منتشر شود.</p>
   </div>
@@ -328,7 +414,7 @@
       </div>
       <div class="form-group">
         <label>رنگ تم کارت شما</label>
-        <input type="color" id="post-color" value="#eab308" style="height:42px; padding:4px;" />
+        <input type="color" id="post-color" value="#e8c66a" style="height:42px; padding:4px;" />
       </div>
     </div>
     <button class="btn btn-primary" onclick="submitPost()">ارسال برای بررسی و انتشار</button>
@@ -534,11 +620,11 @@
 
   function renderPostCard(p) {
     if (p.custom_html && p.custom_html.trim()) {
-      return `<div class="post-card" style="--card-accent: ${p.theme_color || '#eab308'}; ${p.custom_css || ''}">${p.custom_html}</div>`;
+      return `<div class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">${p.custom_html}</div>`;
     }
 
     return `
-      <article class="post-card" style="--card-accent: ${p.theme_color || '#eab308'}; ${p.custom_css || ''}">
+      <article class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
         <div>
           <div class="post-icon-wrap">${renderPostLogo(p)}</div>
           <div class="post-category-kicker">${p.category}</div>
@@ -587,7 +673,7 @@
       `کاربر: @${post.username}`,
       `عنوان: ${post.title}`,
       `دسته‌بندی: ${post.category}`,
-      `رنگ پیشنهادی: ${post.theme_color || '#eab308'}`,
+      `رنگ پیشنهادی: ${post.theme_color || '#e8c66a'}`,
       `لینک ارتباطی: ${post.contact_link || 'ندارد'}`,
       `توضیحات: ${post.description}`
     ].join('\n');
@@ -641,7 +727,7 @@
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#eab308'}
+          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#e8c66a'}
         </p>
         <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${p.description}</p>
         ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">لینک: ${p.contact_link}</p>` : ''}
@@ -691,6 +777,17 @@
     await db.from('posts').delete().eq('id', id);
     await loadAdminData();
     await loadPosts();
+  }
+
+  const particleBox = document.getElementById('particles');
+  for (let i = 0; i < 32; i++) {
+    const particle = document.createElement('span');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.animationDuration = 7 + Math.random() * 9 + 's';
+    particle.style.animationDelay = Math.random() * 10 + 's';
+    particle.style.opacity = Math.random();
+    particleBox.appendChild(particle);
   }
 
   checkSession();
