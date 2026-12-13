@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #07090e;
-      --card: rgba(14, 18, 25, 0.82);
-      --card-hover: rgba(20, 27, 39, 0.94);
+      --card: rgba(14, 18, 25, 0.84);
+      --card-hover: rgba(20, 27, 39, 0.96);
       --border: rgba(232, 198, 106, 0.22);
       --text: #f2eee3;
       --muted: #aaa79e;
@@ -82,12 +82,13 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      padding: 20px 0 10px;
+      gap: 12px;
+      padding: 18px 0 12px;
+      border-bottom: 1px solid rgba(232, 198, 106, 0.12);
     }
 
     .brand-mini {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       letter-spacing: 2.5px;
       text-transform: uppercase;
       color: var(--muted);
@@ -95,57 +96,95 @@
     }
     .brand-mini span { color: var(--accent); }
 
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .btn {
-      background: var(--card);
+      background: rgba(20, 27, 39, 0.78);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 10px;
+      border: 1px solid rgba(232, 198, 106, 0.25);
+      padding: 8px 15px;
+      border-radius: 12px;
       cursor: pointer;
-      font-size: 0.88rem;
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+      font-size: 0.86rem;
+      font-weight: 600;
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-1px); }
+    .btn:hover {
+      background: rgba(30, 40, 58, 0.92);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
     .btn-primary {
-      background: linear-gradient(135deg, #f4d980, #b99338);
-      border-color: transparent;
-      color: #17140b;
+      background: linear-gradient(135deg, #f5dc88, #c29938);
+      border-color: rgba(245, 220, 136, 0.5);
+      color: #141109;
       font-weight: 700;
+      box-shadow: 0 6px 20px rgba(232, 198, 106, 0.2);
     }
-    .btn-primary:hover { opacity: 0.94; background: linear-gradient(135deg, #f4d980, #b99338); }
+    .btn-primary:hover {
+      opacity: 0.96;
+      background: linear-gradient(135deg, #fae59c, #cca340);
+      box-shadow: 0 10px 24px rgba(232, 198, 106, 0.32);
+    }
+
+    .btn-ghost-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+    }
+    .btn-ghost-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+    }
+
     .btn-danger { background: rgba(239,68,68,0.16); border-color: var(--danger); color: #fca5a5; }
     .btn-success { background: rgba(101,214,160,0.16); border-color: var(--success); color: #65d6a0; }
-    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 13px; font-size: 0.8rem; border-radius: 11px; }
 
     .user-chip {
-      background: rgba(232, 198, 106, 0.12);
-      border: 1px solid rgba(232, 198, 106, 0.35);
-      color: #f7e39c;
-      padding: 5px 14px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(232, 198, 106, 0.16), rgba(232, 198, 106, 0.06));
+      border: 1px solid rgba(232, 198, 106, 0.38);
+      color: #f8e6a3;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .user-chip:hover { background: rgba(232, 198, 106, 0.22); }
+    .user-chip:hover {
+      background: rgba(232, 198, 106, 0.24);
+      transform: translateY(-1px);
+    }
     .user-chip.admin-chip {
-      background: rgba(251, 191, 36, 0.18);
-      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.12));
+      border-color: rgba(251, 191, 36, 0.65);
       color: #fde047;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.16);
     }
 
     .hero {
       text-align: center;
-      max-width: 660px;
-      margin: 28px auto 48px;
+      max-width: 100%;
+      margin: 26px auto 40px;
     }
 
     .symbol {
-      width: 96px;
-      height: 86px;
-      margin: 0 auto 14px;
+      width: 84px;
+      height: 76px;
+      margin: 0 auto 12px;
       display: block;
       filter: drop-shadow(0 0 20px rgba(232, 198, 106, 0.45));
       animation: floating 4s ease-in-out infinite;
@@ -158,24 +197,17 @@
     .eyebrow {
       color: var(--success);
       letter-spacing: 3.5px;
-      font-size: 0.75rem;
-      margin-bottom: 8px;
+      font-size: 0.72rem;
+      margin-bottom: 6px;
       font-weight: 700;
     }
 
     .hero h1 {
-      font-size: clamp(1.9rem, 5vw, 2.75rem);
+      font-size: clamp(1.05rem, 4.2vw, 2.05rem);
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 10px;
+      white-space: nowrap;
       text-shadow: 0 3px 28px rgba(0, 0, 0, 0.7);
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 0.98rem;
-      line-height: 2;
-      margin: 0 auto;
     }
 
     .feed {
@@ -273,7 +305,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -289,6 +321,24 @@
       transition: transform 0.2s, opacity 0.2s;
     }
     .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .post-page-btn {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(232, 198, 106, 0.28);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 9px;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .post-page-btn:hover {
+      background: rgba(232, 198, 106, 0.12);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
 
     .feed-empty {
       grid-column: 1 / -1;
@@ -344,8 +394,8 @@
 <div class="container">
   <div class="topbar">
     <div class="brand-mini">VITR<span>INO</span></div>
-    <div id="auth-buttons" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <button class="btn btn-sm" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
+    <div id="auth-buttons" class="nav-actions">
+      <button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
     </div>
   </div>
 
@@ -357,7 +407,6 @@
     </svg>
     <div class="eyebrow">VITRINO SHOWCASE</div>
     <h1>ویترین کارها و تخصص‌های کاربران</h1>
-    <p>معرفی پروژه‌ها، خدمات و مهارت‌ها. ثبت‌نام کنید و کار خود را ثبت کنید تا پس از بررسی و طراحی اختصاصی در ویترین مرکزی منتشر شود.</p>
   </div>
 
   <div id="auth-panel" class="panel">
@@ -524,16 +573,16 @@
   function updateHeaderUI() {
     const container = document.getElementById('auth-buttons');
     if (!currentUser) {
-      container.innerHTML = `<button class="btn btn-sm" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
+      container.innerHTML = `<button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
       return;
     }
 
     const displayName = currentProfile?.username || currentUser.email.split('@')[0];
     const isAdmin = Boolean(currentProfile?.is_admin);
 
-    let html = `<button class="user-chip ${isAdmin ? 'admin-chip' : ''}" onclick="handleNameClick()" title="${isAdmin ? 'باز کردن پنل مدیریت' : 'حساب کاربری'}">@${displayName}</button>`;
+    let html = `<button class="user-chip ${isAdmin ? 'admin-chip' : ''}" onclick="handleNameClick()" title="${isAdmin ? 'باز کردن پنل مدیریت' : 'حساب کاربری'}">${isAdmin ? '✦ ' : ''}@${displayName}</button>`;
     html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ ثبت کار جدید</button>`;
-    html += `<button class="btn btn-sm" onclick="logout()">خروج</button>`;
+    html += `<button class="btn btn-sm btn-ghost-danger" onclick="logout()">خروج</button>`;
     container.innerHTML = html;
   }
 
@@ -623,6 +672,14 @@
       return `<div class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">${p.custom_html}</div>`;
     }
 
+    const detailBtn = p.page_url && p.page_url.trim()
+      ? `<a href="${p.page_url.trim()}" class="post-page-btn">صفحه اختصاصی کار</a>`
+      : '';
+
+    const contactBtn = p.contact_link && p.contact_link.trim()
+      ? `<a href="${p.contact_link.trim()}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>`
+      : '';
+
     return `
       <article class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
         <div>
@@ -635,7 +692,8 @@
         <div>
           <div class="post-meta-line">@${p.username} · ${new Date(p.created_at).toLocaleDateString('fa-IR')}</div>
           <div class="post-footer">
-            ${p.contact_link ? `<a href="${p.contact_link}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>` : '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>'}
+            ${detailBtn}
+            ${contactBtn || (!detailBtn ? '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>' : '')}
           </div>
         </div>
       </article>
@@ -679,7 +737,7 @@
     ].join('\n');
 
     navigator.clipboard?.writeText(text);
-    alert('مشخصات درخواست کپی شد؛ می‌توانی مستقیم بفرستی تا کد طراحی اختصاصی کارت ساخته شود.');
+    alert('مشخصات درخواست کپی شد؛ می‌توانی مستقیم بفرستی تا کد طراحی اختصاصی کارت یا صفحه اختصاصی ساخته شود.');
   }
 
   function togglePreview(id) {
@@ -697,6 +755,7 @@
     const previewItem = {
       ...post,
       image_url: document.getElementById(`img-${id}`).value.trim(),
+      page_url: document.getElementById(`page-${id}`).value.trim(),
       custom_css: document.getElementById(`css-${id}`).value.trim(),
       custom_html: document.getElementById(`html-${id}`).value
     };
@@ -734,6 +793,7 @@
 
         <div class="form-group" style="margin-top:8px;">
           <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
+          <input type="text" id="page-${p.id}" value="${p.page_url || ''}" placeholder="مسیر صفحه اختصاصی کار (مثلاً: cards/studio-noor.html)" style="margin-bottom:6px;" />
           <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
           <textarea id="html-${p.id}" rows="4" placeholder="کد HTML اختصاصی کارت (اختیاری)">${p.custom_html || ''}</textarea>
         </div>
@@ -765,9 +825,10 @@
 
   async function adminUpdatePost(id, approve) {
     const image_url = document.getElementById(`img-${id}`).value.trim();
+    const page_url = document.getElementById(`page-${id}`).value.trim();
     const custom_css = document.getElementById(`css-${id}`).value.trim();
     const custom_html = document.getElementById(`html-${id}`).value;
-    await db.from('posts').update({ is_approved: approve, image_url, custom_css, custom_html }).eq('id', id);
+    await db.from('posts').update({ is_approved: approve, image_url, page_url, custom_css, custom_html }).eq('id', id);
     await loadAdminData();
     await loadPosts();
   }
