@@ -225,6 +225,7 @@
       border-radius: 999px;
       font-size: 0.9rem;
       backdrop-filter: blur(14px);
+      cursor: text;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
@@ -581,18 +582,18 @@
     <input
       type="text"
       id="vitrino-filter-box"
-      name="vitrino_search_field_x9"
       class="search-input"
-      autocomplete="new-password"
+      readonly
+      autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
       spellcheck="false"
       data-lpignore="true"
       data-1p-ignore="true"
+      data-bwignore="true"
       data-form-type="other"
       placeholder="جستجوی عنوان، دسته‌بندی، تخصص یا کلمه کلیدی..."
       oninput="applySearchFilter()"
-      onchange="applySearchFilter()"
     />
     <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
   </div>
@@ -1195,8 +1196,41 @@
   function clearSearch() {
     const input = document.getElementById('vitrino-filter-box');
     input.value = '';
+    input.setAttribute('readonly', 'readonly');
     applySearchFilter();
-    input.focus();
+  }
+
+  function initSafeSearchBox() {
+    const el = document.getElementById('vitrino-filter-box');
+    if (!el) return;
+
+    el.value = '';
+    el.setAttribute('readonly', 'readonly');
+
+    const unlock = () => {
+      if (el.hasAttribute('readonly')) {
+        el.removeAttribute('readonly');
+      }
+    };
+
+    el.addEventListener('pointerdown', unlock);
+    el.addEventListener('mousedown', unlock);
+    el.addEventListener('touchstart', unlock, { passive: true });
+    el.addEventListener('keydown', unlock);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        unlock();
+      }
+    });
+
+    el.addEventListener('blur', () => {
+      if (!el.value.trim()) {
+        el.value = '';
+        el.setAttribute('readonly', 'readonly');
+        applySearchFilter();
+      }
+    });
   }
 
   async function loadPosts() {
@@ -1365,40 +1399,14 @@
 
   window.addEventListener('pageshow', () => {
     const searchEl = document.getElementById('vitrino-filter-box');
-    if (searchEl && searchEl.value) {
+    if (searchEl) {
       searchEl.value = '';
+      searchEl.setAttribute('readonly', 'readonly');
       applySearchFilter();
     }
   });
-let userFocusedSearch = false;
-  const searchBoxEl = document.getElementById('vitrino-filter-box');
 
-  if (searchBoxEl) {
-    searchBoxEl.addEventListener('pointerdown', () => {
-      userFocusedSearch = true;
-    });
-    searchBoxEl.addEventListener('focus', () => {
-      userFocusedSearch = true;
-    });
-  }
-
-  function scrubUnwantedAutofill() {
-    if (!searchBoxEl || userFocusedSearch) return;
-    if (searchBoxEl.value && searchBoxEl.value.trim().toLowerCase() === 'abbasmoq') {
-      searchBoxEl.value = '';
-      applySearchFilter();
-    }
-  }
-
-  [150, 500, 1200, 2500].forEach(delay => {
-    setTimeout(scrubUnwantedAutofill, delay);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!userFocusedSearch && e.target !== searchBoxEl) {
-      scrubUnwantedAutofill();
-    }
-  });
+  initSafeSearchBox();
   updateFormCounters();
   checkSession();
 </script>
