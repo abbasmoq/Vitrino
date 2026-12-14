@@ -214,7 +214,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 22px;
-      align-items: stretch;
+      align-items: start;
     }
 
     @media (max-width: 720px) {
@@ -237,25 +237,35 @@
     }
 
     .post-card:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
       background: var(--card-hover);
       border-color: var(--card-accent, var(--accent));
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 26px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent);
     }
 
+    .post-card.expanded {
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55), 0 0 30px color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+    }
+
     .post-icon-wrap {
-      width: 66px;
-      height: 66px;
+      width: 72px;
+      height: 72px;
       margin: 0 auto 14px;
-      border-radius: 18px;
+      border-radius: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 0 18px color-mix(in srgb, var(--card-accent, var(--accent)) 20%, transparent);
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent), inset 0 0 14px rgba(255, 255, 255, 0.03);
       overflow: hidden;
       color: var(--card-accent, var(--accent));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .post-card:hover .post-icon-wrap {
+      transform: scale(1.05);
     }
 
     .post-logo-img {
@@ -289,8 +299,98 @@
     .post-desc {
       color: #d6d3c9;
       font-size: 0.92rem;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       white-space: pre-line;
+    }
+
+    .expand-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 16px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--card-accent, var(--accent));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+
+    .expand-btn:hover {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 14%, transparent);
+      border-color: var(--card-accent, var(--accent));
+      transform: translateY(-1px);
+    }
+
+    .details-drawer {
+      display: none;
+      text-align: right;
+      background: rgba(7, 9, 14, 0.55);
+      border: 1px solid rgba(232, 198, 106, 0.16);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .details-drawer.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-heading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--card-accent, var(--accent));
+      margin-bottom: 8px;
+    }
+
+    .details-body {
+      font-size: 0.88rem;
+      color: #e4e0d5;
+      white-space: pre-line;
+      margin-bottom: 12px;
+    }
+
+    .details-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .details-meta-grid span strong {
+      color: var(--text);
+    }
+
+    .close-details-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .close-details-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--card-accent, var(--accent));
     }
 
     .post-meta-line {
@@ -321,24 +421,6 @@
       transition: transform 0.2s, opacity 0.2s;
     }
     .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
-
-    .post-page-btn {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      border: 1px solid rgba(232, 198, 106, 0.28);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 6px 14px;
-      border-radius: 9px;
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
-    }
-    .post-page-btn:hover {
-      background: rgba(232, 198, 106, 0.12);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
 
     .feed-empty {
       grid-column: 1 / -1;
@@ -621,42 +703,62 @@
   function buildAutoLogoSvg(post) {
     const text = `${post.category || ''} ${post.title || ''} ${post.description || ''}`.toLowerCase();
 
+    if (/گیم|بازی|تک|فناوری|خبر|اخبار|game|gaming|tech|news|کنسول/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="10" width="26" height="16" rx="7" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M12 15v6M9 18h6"/>
+          <circle cx="23.5" cy="16.5" r="1.3" fill="currentColor"/>
+          <circle cx="26.5" cy="19.5" r="1.3" fill="currentColor"/>
+          <path d="M18 5v3M14 6.5l1.5 1.5M22 6.5L20.5 8"/>
+        </svg>`;
+    }
+
     if (/برنامه|وب|کد|سایت|اپ|ربات|فرانت|بکند|code|web|dev|bot|app/.test(text)) {
       return `
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 18 22 12 16 6"></polyline>
-          <polyline points="8 6 2 12 8 18"></polyline>
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="7" width="24" height="22" rx="5" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M6 13h24"/>
+          <circle cx="10" cy="10" r="1" fill="currentColor"/>
+          <circle cx="13.5" cy="10" r="1" fill="currentColor"/>
+          <path d="M14 18l-3 3 3 3M22 18l3 3-3 3"/>
         </svg>`;
     }
 
     if (/طراحی|گرافیک|لوگو|ui|ux|برند|عکس|تصویر|design|graphic/.test(text)) {
       return `
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
-          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7l8 8-12 12-9 2 2-9L21 7z" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M19 9l8 8"/>
+          <circle cx="11" cy="25" r="1.5" fill="currentColor"/>
+          <path d="M7 31h22"/>
         </svg>`;
     }
 
     if (/محتوا|ترجمه|نویسندگی|مقاله|زبان|ادیت|تدوین|content|translate/.test(text)) {
       return `
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="6" width="20" height="24" rx="4" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M12 12h12M12 17h12M12 22h7"/>
+          <circle cx="25" cy="25" r="4" fill="#0b0e15"/>
+          <path d="M23.5 25l1 1 2-2"/>
         </svg>`;
     }
 
     if (/فروشگاه|فروش|محصول|خدمات|سفارش|shop|store/.test(text)) {
       return `
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 12h20l-1.5 16h-17L8 12z" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M13 12V9a5 5 0 0 1 10 0v3"/>
+          <path d="M18 17l1.2 2.4 2.6.4-1.9 1.8.4 2.6-2.5-1.3-2.5 1.3.4-2.6-1.9-1.8 2.6-.4L18 17z"/>
         </svg>`;
     }
 
     return `
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="18 5 29 11.5 29 24.5 18 31 7 24.5 7 11.5 18 5" fill="currentColor" fill-opacity="0.08"/>
+        <circle cx="18" cy="18" r="4.5"/>
+        <path d="M18 5v8.5M18 22.5V31"/>
       </svg>`;
   }
 
@@ -667,33 +769,57 @@
     return buildAutoLogoSvg(post);
   }
 
-  function renderPostCard(p) {
-    if (p.custom_html && p.custom_html.trim()) {
-      return `<div class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">${p.custom_html}</div>`;
-    }
+  function toggleCardDetails(id) {
+    const drawer = document.getElementById(`drawer-${id}`);
+    const card = document.getElementById(`card-${id}`);
+    const btn = document.getElementById(`expand-btn-${id}`);
+    if (!drawer || !card) return;
 
-    const detailBtn = p.page_url && p.page_url.trim()
-      ? `<a href="${p.page_url.trim()}" class="post-page-btn">صفحه اختصاصی کار</a>`
-      : '';
+    const willOpen = !drawer.classList.contains('open');
+    drawer.classList.toggle('open', willOpen);
+    card.classList.toggle('expanded', willOpen);
+    if (btn) {
+      btn.textContent = willOpen ? 'بستن جزئیات ↑' : 'جزئیات بیشتر ↓';
+    }
+  }
+
+  function renderPostCard(p) {
+    const extraText = (p.custom_html && p.custom_html.trim())
+      ? p.custom_html
+      : p.description;
 
     const contactBtn = p.contact_link && p.contact_link.trim()
       ? `<a href="${p.contact_link.trim()}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>`
-      : '';
+      : '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>';
 
     return `
-      <article class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
+      <article id="card-${p.id}" class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
         <div>
           <div class="post-icon-wrap">${renderPostLogo(p)}</div>
           <div class="post-category-kicker">${p.category}</div>
           <h2 class="post-title">${p.title} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
           <div class="post-divider"></div>
           <div class="post-desc">${p.description}</div>
+
+          <button id="expand-btn-${p.id}" type="button" class="expand-btn" onclick="toggleCardDetails('${p.id}')">جزئیات بیشتر ↓</button>
+
+          <div id="drawer-${p.id}" class="details-drawer">
+            <div class="details-heading">اطلاعات تکمیلی</div>
+            <div class="details-body">${extraText}</div>
+            <div class="details-meta-grid">
+              <span><strong>سازنده:</strong> @${p.username}</span>
+              <span><strong>دسته:</strong> ${p.category}</span>
+              <span><strong>تاریخ ثبت:</strong> ${new Date(p.created_at).toLocaleDateString('fa-IR')}</span>
+              <span><strong>وضعیت:</strong> ${p.is_approved ? 'منتشرشده' : 'در انتظار تایید'}</span>
+            </div>
+            <button type="button" class="close-details-btn" onclick="toggleCardDetails('${p.id}')">بستن جزئیات</button>
+          </div>
         </div>
+
         <div>
           <div class="post-meta-line">@${p.username} · ${new Date(p.created_at).toLocaleDateString('fa-IR')}</div>
           <div class="post-footer">
-            ${detailBtn}
-            ${contactBtn || (!detailBtn ? '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>' : '')}
+            ${contactBtn}
           </div>
         </div>
       </article>
@@ -737,7 +863,7 @@
     ].join('\n');
 
     navigator.clipboard?.writeText(text);
-    alert('مشخصات درخواست کپی شد؛ می‌توانی مستقیم بفرستی تا کد طراحی اختصاصی کارت یا صفحه اختصاصی ساخته شود.');
+    alert('مشخصات درخواست کپی شد.');
   }
 
   function togglePreview(id) {
@@ -755,7 +881,6 @@
     const previewItem = {
       ...post,
       image_url: document.getElementById(`img-${id}`).value.trim(),
-      page_url: document.getElementById(`page-${id}`).value.trim(),
       custom_css: document.getElementById(`css-${id}`).value.trim(),
       custom_html: document.getElementById(`html-${id}`).value
     };
@@ -793,9 +918,8 @@
 
         <div class="form-group" style="margin-top:8px;">
           <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
-          <input type="text" id="page-${p.id}" value="${p.page_url || ''}" placeholder="مسیر صفحه اختصاصی کار (مثلاً: cards/studio-noor.html)" style="margin-bottom:6px;" />
           <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
-          <textarea id="html-${p.id}" rows="4" placeholder="کد HTML اختصاصی کارت (اختیاری)">${p.custom_html || ''}</textarea>
+          <textarea id="html-${p.id}" rows="3" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری)">${p.custom_html || ''}</textarea>
         </div>
 
         <div class="admin-actions">
@@ -825,10 +949,9 @@
 
   async function adminUpdatePost(id, approve) {
     const image_url = document.getElementById(`img-${id}`).value.trim();
-    const page_url = document.getElementById(`page-${id}`).value.trim();
     const custom_css = document.getElementById(`css-${id}`).value.trim();
     const custom_html = document.getElementById(`html-${id}`).value;
-    await db.from('posts').update({ is_approved: approve, image_url, page_url, custom_css, custom_html }).eq('id', id);
+    await db.from('posts').update({ is_approved: approve, image_url, custom_css, custom_html }).eq('id', id);
     await loadAdminData();
     await loadPosts();
   }
