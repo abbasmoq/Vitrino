@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #07090e;
-      --card: rgba(14, 18, 25, 0.84);
+      --card: rgba(14, 18, 25, 0.86);
       --card-hover: rgba(20, 27, 39, 0.96);
       --border: rgba(232, 198, 106, 0.22);
       --text: #f2eee3;
@@ -178,7 +178,7 @@
     .hero {
       text-align: center;
       max-width: 100%;
-      margin: 26px auto 40px;
+      margin: 26px auto 28px;
     }
 
     .symbol {
@@ -210,6 +210,70 @@
       text-shadow: 0 3px 28px rgba(0, 0, 0, 0.7);
     }
 
+    .search-bar-wrap {
+      max-width: 520px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(14, 18, 25, 0.78);
+      border: 1px solid rgba(232, 198, 106, 0.22);
+      color: var(--text);
+      padding: 11px 40px 11px 36px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: rgba(18, 24, 34, 0.94);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232, 198, 106, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 0.92rem;
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-block;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
     .feed {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -222,8 +286,10 @@
     }
 
     .post-card {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent), transparent 68%),
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 6%, var(--card)), var(--card) 55%);
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 28%, rgba(255, 255, 255, 0.08));
       border-radius: 22px;
       padding: 26px 24px;
       display: flex;
@@ -231,14 +297,16 @@
       justify-content: space-between;
       text-align: center;
       backdrop-filter: blur(18px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 0 28px rgba(255, 255, 255, 0.015);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 color-mix(in srgb, var(--card-accent, var(--accent)) 18%, transparent);
       transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
       position: relative;
     }
 
     .post-card:hover {
       transform: translateY(-4px);
-      background: var(--card-hover);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 9%, var(--card-hover)), var(--card-hover) 55%);
       border-color: var(--card-accent, var(--accent));
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 26px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent);
     }
@@ -256,8 +324,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015));
-      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent), rgba(255, 255, 255, 0.02));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 38%, transparent);
       box-shadow: 0 0 22px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent), inset 0 0 14px rgba(255, 255, 255, 0.03);
       overflow: hidden;
       color: var(--card-accent, var(--accent));
@@ -292,7 +360,7 @@
     .post-divider {
       width: 78px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(232, 198, 106, 0.45), transparent);
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent, var(--accent)) 55%, transparent), transparent);
       margin: 0 auto 14px;
     }
 
@@ -309,10 +377,10 @@
       justify-content: center;
       gap: 6px;
       margin: 0 auto 16px;
-      background: rgba(255, 255, 255, 0.04);
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 8%, rgba(255, 255, 255, 0.03));
       color: var(--card-accent, var(--accent));
       border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
-      padding: 6px 14px;
+      padding: 6px 15px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
@@ -321,7 +389,7 @@
     }
 
     .expand-btn:hover {
-      background: color-mix(in srgb, var(--card-accent, var(--accent)) 14%, transparent);
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent);
       border-color: var(--card-accent, var(--accent));
       transform: translateY(-1px);
     }
@@ -329,8 +397,9 @@
     .details-drawer {
       display: none;
       text-align: right;
-      background: rgba(7, 9, 14, 0.55);
-      border: 1px solid rgba(232, 198, 106, 0.16);
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 8%, rgba(7, 9, 14, 0.72)), rgba(7, 9, 14, 0.65));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 16px;
@@ -360,47 +429,69 @@
       margin-bottom: 12px;
     }
 
-    .details-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .details-specs {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      padding-top: 10px;
-      margin-bottom: 12px;
-    }
-
-    .details-meta-grid span strong {
-      color: var(--text);
-    }
-
-    .close-details-btn {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 7px 12px;
-      border-radius: 10px;
       font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .spec-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .spec-value {
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .spec-link {
+      color: var(--card-accent, var(--accent));
+      text-decoration: none;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .spec-link:hover {
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 14%, rgba(255, 255, 255, 0.04));
+      color: var(--card-accent, var(--accent));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
+      transition: background 0.2s, transform 0.15s;
     }
 
-    .close-details-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--card-accent, var(--accent));
-    }
-
-    .post-meta-line {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 14px;
+    .copy-btn:hover {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+      transform: translateY(-1px);
     }
 
     .post-footer {
-      border-top: 1px solid rgba(232, 198, 106, 0.14);
+      border-top: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 18%, transparent);
       padding-top: 14px;
       display: flex;
       justify-content: center;
@@ -416,8 +507,8 @@
       text-decoration: none;
       font-weight: 700;
       font-size: 0.84rem;
-      padding: 6px 16px;
-      border-radius: 9px;
+      padding: 7px 18px;
+      border-radius: 10px;
       transition: transform 0.2s, opacity 0.2s;
     }
     .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
@@ -491,6 +582,18 @@
     <h1>ویترین کارها و تخصص‌های کاربران</h1>
   </div>
 
+  <div class="search-bar-wrap">
+    <span class="search-icon">⌕</span>
+    <input
+      type="search"
+      id="search-input"
+      class="search-input"
+      placeholder="جستجوی عنوان، دسته‌بندی، تخصص یا کلمه کلیدی..."
+      oninput="applySearchFilter()"
+    />
+    <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
+  </div>
+
   <div id="auth-panel" class="panel">
     <h2>
       <span>ورود یا ساخت حساب جدید</span>
@@ -540,8 +643,8 @@
     </div>
     <div class="row">
       <div class="form-group">
-        <label>لینک ارتباطی (تلگرام، سایت، اینستاگرام)</label>
-        <input type="text" id="post-link" placeholder="https://t.me/username" />
+        <label>لینک، آدرس یا شماره تماس</label>
+        <input type="text" id="post-link" placeholder="مثلاً: https://t.me/username یا 0912..." />
       </div>
       <div class="form-group">
         <label>رنگ تم کارت شما</label>
@@ -577,9 +680,62 @@
 
   let currentUser = null;
   let currentProfile = null;
+  let allVisiblePosts = [];
   let adminPostsCache = [];
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function isClickableUrl(value) {
+    const v = String(value || '').trim();
+    if (!v) return false;
+    return /^(https?:\/\/|t\.me\/|telegram\.me\/|instagram\.com\/|wa\.me\/|www\.)/i.test(v);
+  }
+
+  function normalizeHref(value) {
+    const v = String(value || '').trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    return `https://${v}`;
+  }
+
+  function copyValue(btn, text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const done = () => {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = 'کپی شد ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(done).catch(() => {
+        fallbackCopy(clean);
+        done();
+      });
+    } else {
+      fallbackCopy(clean);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
 
   function togglePanel(id) {
     const el = document.getElementById(id);
@@ -764,7 +920,7 @@
 
   function renderPostLogo(post) {
     if (post.image_url && post.image_url.trim()) {
-      return `<img src="${post.image_url}" class="post-logo-img" alt="${post.title}" />`;
+      return `<img src="${post.image_url}" class="post-logo-img" alt="${escapeAttr(post.title)}" />`;
     }
     return buildAutoLogoSvg(post);
   }
@@ -783,14 +939,45 @@
     }
   }
 
+  function renderContactSpecRow(rawContact) {
+    const val = String(rawContact || '').trim();
+    if (!val) {
+      return `
+        <div class="spec-row">
+          <span class="spec-label">راه ارتباطی:</span>
+          <span class="spec-value" style="color:var(--muted);">ثبت نشده</span>
+        </div>`;
+    }
+
+    if (isClickableUrl(val)) {
+      return `
+        <div class="spec-row">
+          <span class="spec-label">لینک / آدرس:</span>
+          <a href="${escapeAttr(normalizeHref(val))}" target="_blank" rel="noopener noreferrer" class="spec-link">${val} ↗</a>
+        </div>`;
+    }
+
+    return `
+      <div class="spec-row">
+        <span class="spec-label">شماره / شناسه / آدرس:</span>
+        <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="spec-value">${val}</span>
+          <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(val)}')">کپی</button>
+        </span>
+      </div>`;
+  }
+
   function renderPostCard(p) {
     const extraText = (p.custom_html && p.custom_html.trim())
       ? p.custom_html
       : p.description;
 
-    const contactBtn = p.contact_link && p.contact_link.trim()
-      ? `<a href="${p.contact_link.trim()}" target="_blank" class="post-link">مشاهده و ارتباط ↗</a>`
-      : '<span style="font-size:0.8rem; color:var(--muted);">بدون لینک مستقیم</span>';
+    const hasUrl = isClickableUrl(p.contact_link);
+    const footerBtn = hasUrl
+      ? `<a href="${escapeAttr(normalizeHref(p.contact_link))}" target="_blank" rel="noopener noreferrer" class="post-link">مشاهده و ارتباط ↗</a>`
+      : (p.contact_link && p.contact_link.trim()
+          ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(p.contact_link.trim())}')">کپی شماره / آدرس</button>`
+          : '');
 
     return `
       <article id="card-${p.id}" class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
@@ -804,26 +991,66 @@
           <button id="expand-btn-${p.id}" type="button" class="expand-btn" onclick="toggleCardDetails('${p.id}')">جزئیات بیشتر ↓</button>
 
           <div id="drawer-${p.id}" class="details-drawer">
-            <div class="details-heading">اطلاعات تکمیلی</div>
+            <div class="details-heading">اطلاعات و مشخصات تکمیلی</div>
             <div class="details-body">${extraText}</div>
-            <div class="details-meta-grid">
-              <span><strong>سازنده:</strong> @${p.username}</span>
-              <span><strong>دسته:</strong> ${p.category}</span>
-              <span><strong>تاریخ ثبت:</strong> ${new Date(p.created_at).toLocaleDateString('fa-IR')}</span>
-              <span><strong>وضعیت:</strong> ${p.is_approved ? 'منتشرشده' : 'در انتظار تایید'}</span>
+            <div class="details-specs">
+              <div class="spec-row">
+                <span class="spec-label">دسته‌بندی:</span>
+                <span class="spec-value">${p.category || 'سایر'}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">وضعیت:</span>
+                <span class="spec-value">${p.is_approved ? 'منتشرشده' : 'در انتظار تایید'}</span>
+              </div>
+              ${renderContactSpecRow(p.contact_link)}
             </div>
-            <button type="button" class="close-details-btn" onclick="toggleCardDetails('${p.id}')">بستن جزئیات</button>
           </div>
         </div>
 
-        <div>
-          <div class="post-meta-line">@${p.username} · ${new Date(p.created_at).toLocaleDateString('fa-IR')}</div>
-          <div class="post-footer">
-            ${contactBtn}
-          </div>
-        </div>
+        ${footerBtn ? `<div class="post-footer">${footerBtn}</div>` : ''}
       </article>
     `;
+  }
+
+  function applySearchFilter() {
+    const input = document.getElementById('search-input');
+    const clearBtn = document.getElementById('search-clear');
+    const feed = document.getElementById('feed');
+    const q = (input.value || '').trim().toLowerCase();
+
+    clearBtn.classList.toggle('visible', q.length > 0);
+
+    if (!allVisiblePosts.length) {
+      feed.innerHTML = '<p class="feed-empty">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
+      return;
+    }
+
+    const filtered = q
+      ? allVisiblePosts.filter(p => {
+          const haystack = [
+            p.title,
+            p.category,
+            p.description,
+            p.custom_html,
+            p.contact_link
+          ].filter(Boolean).join(' ').toLowerCase();
+          return haystack.includes(q);
+        })
+      : allVisiblePosts;
+
+    if (!filtered.length) {
+      feed.innerHTML = '<p class="feed-empty">موردی با این عبارت پیدا نشد.</p>';
+      return;
+    }
+
+    feed.innerHTML = filtered.map(renderPostCard).join('');
+  }
+
+  function clearSearch() {
+    const input = document.getElementById('search-input');
+    input.value = '';
+    applySearchFilter();
+    input.focus();
   }
 
   async function loadPosts() {
@@ -831,13 +1058,8 @@
     const feed = document.getElementById('feed');
     if (error) { feed.innerHTML = '<p class="feed-empty">خطا در دریافت اطلاعات.</p>'; return; }
 
-    const visiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
-    if (visiblePosts.length === 0) {
-      feed.innerHTML = '<p class="feed-empty">هنوز موردی منتشر نشده است. اولین نفر باشید!</p>';
-      return;
-    }
-
-    feed.innerHTML = visiblePosts.map(renderPostCard).join('');
+    allVisiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    applySearchFilter();
   }
 
   async function openAdminPanel() {
@@ -858,11 +1080,11 @@
       `عنوان: ${post.title}`,
       `دسته‌بندی: ${post.category}`,
       `رنگ پیشنهادی: ${post.theme_color || '#e8c66a'}`,
-      `لینک ارتباطی: ${post.contact_link || 'ندارد'}`,
+      `لینک / مشخصات ارتباطی: ${post.contact_link || 'ندارد'}`,
       `توضیحات: ${post.description}`
     ].join('\n');
 
-    navigator.clipboard?.writeText(text);
+    copyValue(null, text);
     alert('مشخصات درخواست کپی شد.');
   }
 
@@ -914,11 +1136,11 @@
           ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#e8c66a'}
         </p>
         <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${p.description}</p>
-        ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">لینک: ${p.contact_link}</p>` : ''}
+        ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">ارتباط: ${p.contact_link}</p>` : ''}
 
         <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="img-${p.id}" value="${p.image_url || ''}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
-          <input type="text" id="css-${p.id}" value="${p.custom_css || ''}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
+          <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
+          <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
           <textarea id="html-${p.id}" rows="3" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری)">${p.custom_html || ''}</textarea>
         </div>
 
