@@ -355,6 +355,7 @@
       font-weight: 800;
       color: #fff;
       margin-bottom: 10px;
+      word-break: break-word;
     }
 
     .post-divider {
@@ -369,6 +370,7 @@
       font-size: 0.92rem;
       margin-bottom: 14px;
       white-space: pre-line;
+      word-break: break-word;
     }
 
     .expand-btn {
@@ -427,6 +429,7 @@
       color: #e4e0d5;
       white-space: pre-line;
       margin-bottom: 12px;
+      word-break: break-word;
     }
 
     .details-specs {
@@ -509,6 +512,8 @@
       font-size: 0.84rem;
       padding: 7px 18px;
       border-radius: 10px;
+      cursor: pointer;
+      border: none;
       transition: transform 0.2s, opacity 0.2s;
     }
     .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
@@ -537,7 +542,19 @@
     .panel.active { display: block; }
     .panel h2 { font-size: 1.15rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
     .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0; }
+    .char-counter {
+      font-size: 0.74rem;
+      color: var(--muted);
+      direction: ltr;
+    }
     input, textarea, select {
       width: 100%;
       background: rgba(7, 9, 14, 0.75);
@@ -549,6 +566,8 @@
     }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .row-3 { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
@@ -601,11 +620,11 @@
     </h2>
     <div class="row">
       <div class="form-group">
-        <label>نام کاربری (انگلیسی)</label>
+        <div class="label-row"><label>نام کاربری (انگلیسی)</label></div>
         <input type="text" id="auth-username" placeholder="مثلاً: ali_dev" />
       </div>
       <div class="form-group">
-        <label>رمز عبور (حداقل ۶ کاراکتر)</label>
+        <div class="label-row"><label>رمز عبور (حداقل ۶ کاراکتر)</label></div>
         <input type="password" id="auth-password" placeholder="******" />
       </div>
     </div>
@@ -623,11 +642,14 @@
     </h2>
     <div class="row">
       <div class="form-group">
-        <label>عنوان کسب‌وکار یا تخصص</label>
-        <input type="text" id="post-title" placeholder="مثلاً: طراحی رابط کاربری و سایت" />
+        <div class="label-row">
+          <label for="post-title">عنوان کسب‌وکار یا تخصص</label>
+          <span class="char-counter" id="count-title">0 / 60</span>
+        </div>
+        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="حداکثر ۶۰ کاراکتر" />
       </div>
       <div class="form-group">
-        <label>دسته‌بندی</label>
+        <div class="label-row"><label for="post-category">دسته‌بندی</label></div>
         <select id="post-category">
           <option value="برنامه‌نویسی و وب">برنامه‌نویسی و وب</option>
           <option value="طراحی و گرافیک">طراحی و گرافیک</option>
@@ -638,18 +660,38 @@
       </div>
     </div>
     <div class="form-group">
-      <label>توضیحات کامل درباره کار شما</label>
-      <textarea id="post-desc" rows="4" placeholder="توضیح دهید چه خدماتی ارائه می‌دهید..."></textarea>
+      <div class="label-row">
+        <label for="post-desc">توضیحات درباره کار شما</label>
+        <span class="char-counter" id="count-desc">0 / 500</span>
+      </div>
+      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="حداکثر ۵۰۰ کاراکتر درباره خدمات یا تخصص شما..."></textarea>
     </div>
-    <div class="row">
+    <div class="row-3">
       <div class="form-group">
-        <label>لینک، آدرس یا شماره تماس</label>
-        <input type="text" id="post-link" placeholder="مثلاً: https://t.me/username یا 0912..." />
+        <div class="label-row">
+          <label for="post-link">لینک (سایت، تلگرام، شبکه اجتماعی)</label>
+          <span class="char-counter" id="count-link">0 / 50</span>
+        </div>
+        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
       </div>
       <div class="form-group">
-        <label>رنگ تم کارت شما</label>
-        <input type="color" id="post-color" value="#e8c66a" style="height:42px; padding:4px;" />
+        <div class="label-row">
+          <label for="post-address">آدرس</label>
+          <span class="char-counter" id="count-address">0 / 50</span>
+        </div>
+        <input type="text" id="post-address" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
       </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label for="post-phone">شماره تماس</label>
+          <span class="char-counter" id="count-phone">0 / 50</span>
+        </div>
+        <input type="text" id="post-phone" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
+      </div>
+    </div>
+    <div class="form-group" style="max-width: 240px;">
+      <div class="label-row"><label for="post-color">رنگ تم کارت شما</label></div>
+      <input type="color" id="post-color" value="#e8c66a" style="height:42px; padding:4px;" />
     </div>
     <button class="btn btn-primary" onclick="submitPost()">ارسال برای بررسی و انتشار</button>
     <p id="post-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
@@ -678,12 +720,71 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const LIMITS = {
+    title: 60,
+    description: 500,
+    link: 50,
+    address: 50,
+    phone: 50
+  };
+
   let currentUser = null;
   let currentProfile = null;
   let allVisiblePosts = [];
   let adminPostsCache = [];
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
+
+  function updateFormCounters() {
+    const pairs = [
+      ['post-title', 'count-title', LIMITS.title],
+      ['post-desc', 'count-desc', LIMITS.description],
+      ['post-link', 'count-link', LIMITS.link],
+      ['post-address', 'count-address', LIMITS.address],
+      ['post-phone', 'count-phone', LIMITS.phone]
+    ];
+    for (const [inputId, counterId, max] of pairs) {
+      const el = document.getElementById(inputId);
+      const cnt = document.getElementById(counterId);
+      if (el && cnt) {
+        const len = el.value.length;
+        cnt.textContent = `${len} / ${max}`;
+        cnt.style.color = len >= max ? '#fbbf24' : 'var(--muted)';
+      }
+    }
+  }
+
+  function encodeContactPayload(link, address, phone) {
+    const cleanLink = String(link || '').trim().slice(0, LIMITS.link);
+    const cleanAddress = String(address || '').trim().slice(0, LIMITS.address);
+    const cleanPhone = String(phone || '').trim().slice(0, LIMITS.phone);
+    if (!cleanAddress && !cleanPhone) {
+      return cleanLink;
+    }
+    return JSON.stringify({
+      link: cleanLink,
+      address: cleanAddress,
+      phone: cleanPhone
+    });
+  }
+
+  function decodeContactPayload(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return { link: '', address: '', phone: '' };
+    if (text.startsWith('{')) {
+      try {
+        const obj = JSON.parse(text);
+        if (obj && typeof obj === 'object') {
+          return {
+            link: String(obj.link || '').trim().slice(0, LIMITS.link),
+            address: String(obj.address || '').trim().slice(0, LIMITS.address),
+            phone: String(obj.phone || '').trim().slice(0, LIMITS.phone)
+          };
+        }
+      } catch (_) {}
+    }
+    return { link: text.slice(0, LIMITS.link), address: '', phone: '' };
+  }
 
   function escapeAttr(str) {
     return String(str || '')
@@ -741,7 +842,10 @@
     const el = document.getElementById(id);
     const isVisible = el.classList.contains('active');
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    if (!isVisible) el.classList.add('active');
+    if (!isVisible) {
+      el.classList.add('active');
+      if (id === 'submit-panel') updateFormCounters();
+    }
   }
 
   function handleNameClick() {
@@ -825,15 +929,19 @@
   }
 
   async function submitPost() {
-    const title = document.getElementById('post-title').value.trim();
+    const title = document.getElementById('post-title').value.trim().slice(0, LIMITS.title);
     const category = document.getElementById('post-category').value;
-    const description = document.getElementById('post-desc').value.trim();
-    const contact_link = document.getElementById('post-link').value.trim();
+    const description = document.getElementById('post-desc').value.trim().slice(0, LIMITS.description);
+    const linkVal = document.getElementById('post-link').value.trim().slice(0, LIMITS.link);
+    const addressVal = document.getElementById('post-address').value.trim().slice(0, LIMITS.address);
+    const phoneVal = document.getElementById('post-phone').value.trim().slice(0, LIMITS.phone);
     const theme_color = document.getElementById('post-color').value;
     const msg = document.getElementById('post-msg');
     const authorName = currentProfile?.username || currentUser.email.split('@')[0];
 
     if (!title || !description) { msg.textContent = 'عنوان و توضیحات الزامی است.'; return; }
+
+    const contact_link = encodeContactPayload(linkVal, addressVal, phoneVal);
 
     const { error } = await db.from('posts').insert({
       user_id: currentUser.id,
@@ -853,6 +961,10 @@
     msg.textContent = 'پست شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
     document.getElementById('post-title').value = '';
     document.getElementById('post-desc').value = '';
+    document.getElementById('post-link').value = '';
+    document.getElementById('post-address').value = '';
+    document.getElementById('post-phone').value = '';
+    updateFormCounters();
     loadPosts();
   }
 
@@ -939,70 +1051,102 @@
     }
   }
 
-  function renderContactSpecRow(rawContact) {
-    const val = String(rawContact || '').trim();
-    if (!val) {
-      return `
+  function renderContactSpecs(contact) {
+    const { link, address, phone } = contact;
+    const rows = [];
+
+    if (link) {
+      if (isClickableUrl(link)) {
+        rows.push(`
+          <div class="spec-row">
+            <span class="spec-label">لینک:</span>
+            <a href="${escapeAttr(normalizeHref(link))}" target="_blank" rel="noopener noreferrer" class="spec-link">${escapeAttr(link)} ↗</a>
+          </div>`);
+      } else {
+        rows.push(`
+          <div class="spec-row">
+            <span class="spec-label">لینک:</span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="spec-value">${escapeAttr(link)}</span>
+              <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(link)}')">کپی</button>
+            </span>
+          </div>`);
+      }
+    }
+
+    if (address) {
+      rows.push(`
         <div class="spec-row">
-          <span class="spec-label">راه ارتباطی:</span>
+          <span class="spec-label">آدرس:</span>
+          <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="spec-value">${escapeAttr(address)}</span>
+            <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(address)}')">کپی</button>
+          </span>
+        </div>`);
+    }
+
+    if (phone) {
+      rows.push(`
+        <div class="spec-row">
+          <span class="spec-label">شماره تماس:</span>
+          <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="spec-value">${escapeAttr(phone)}</span>
+            <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(phone)}')">کپی</button>
+          </span>
+        </div>`);
+    }
+
+    if (!rows.length) {
+      rows.push(`
+        <div class="spec-row">
+          <span class="spec-label">اطلاعات تماس:</span>
           <span class="spec-value" style="color:var(--muted);">ثبت نشده</span>
-        </div>`;
+        </div>`);
     }
 
-    if (isClickableUrl(val)) {
-      return `
-        <div class="spec-row">
-          <span class="spec-label">لینک / آدرس:</span>
-          <a href="${escapeAttr(normalizeHref(val))}" target="_blank" rel="noopener noreferrer" class="spec-link">${val} ↗</a>
-        </div>`;
-    }
-
-    return `
-      <div class="spec-row">
-        <span class="spec-label">شماره / شناسه / آدرس:</span>
-        <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="spec-value">${val}</span>
-          <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(val)}')">کپی</button>
-        </span>
-      </div>`;
+    return rows.join('');
   }
 
   function renderPostCard(p) {
+    const shortTitle = String(p.title || '').slice(0, LIMITS.title);
+    const shortDesc = String(p.description || '').slice(0, LIMITS.description);
     const extraText = (p.custom_html && p.custom_html.trim())
-      ? p.custom_html
-      : p.description;
+      ? p.custom_html.slice(0, LIMITS.description)
+      : shortDesc;
 
-    const hasUrl = isClickableUrl(p.contact_link);
-    const footerBtn = hasUrl
-      ? `<a href="${escapeAttr(normalizeHref(p.contact_link))}" target="_blank" rel="noopener noreferrer" class="post-link">مشاهده و ارتباط ↗</a>`
-      : (p.contact_link && p.contact_link.trim()
-          ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(p.contact_link.trim())}')">کپی شماره / آدرس</button>`
-          : '');
+    const contact = decodeContactPayload(p.contact_link);
+    const footerBtn = contact.link && isClickableUrl(contact.link)
+      ? `<a href="${escapeAttr(normalizeHref(contact.link))}" target="_blank" rel="noopener noreferrer" class="post-link">مشاهده و ارتباط ↗</a>`
+      : (contact.phone
+          ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(contact.phone)}')">کپی شماره تماس</button>`
+          : (contact.address
+              ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(contact.address)}')">کپی آدرس</button>`
+              : ''));
 
     return `
       <article id="card-${p.id}" class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
         <div>
           <div class="post-icon-wrap">${renderPostLogo(p)}</div>
-          <div class="post-category-kicker">${p.category}</div>
-          <h2 class="post-title">${p.title} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
+          <div class="post-category-kicker">${escapeAttr(p.category)}</div>
+          <h2 class="post-title">${escapeAttr(shortTitle)} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
           <div class="post-divider"></div>
-          <div class="post-desc">${p.description}</div>
+          <div class="post-desc">${escapeAttr(shortDesc)}</div>
 
           <button id="expand-btn-${p.id}" type="button" class="expand-btn" onclick="toggleCardDetails('${p.id}')">جزئیات بیشتر ↓</button>
 
           <div id="drawer-${p.id}" class="details-drawer">
             <div class="details-heading">اطلاعات و مشخصات تکمیلی</div>
-            <div class="details-body">${extraText}</div>
+            <div class="details-body">${escapeAttr(extraText)}</div>
             <div class="details-specs">
               <div class="spec-row">
                 <span class="spec-label">دسته‌بندی:</span>
-                <span class="spec-value">${p.category || 'سایر'}</span>
+                <span class="spec-value">${escapeAttr(p.category || 'سایر')}</span>
               </div>
               <div class="spec-row">
                 <span class="spec-label">وضعیت:</span>
                 <span class="spec-value">${p.is_approved ? 'منتشرشده' : 'در انتظار تایید'}</span>
               </div>
-              ${renderContactSpecRow(p.contact_link)}
+              ${renderContactSpecs(contact)}
             </div>
           </div>
         </div>
@@ -1027,12 +1171,15 @@
 
     const filtered = q
       ? allVisiblePosts.filter(p => {
+          const c = decodeContactPayload(p.contact_link);
           const haystack = [
             p.title,
             p.category,
             p.description,
             p.custom_html,
-            p.contact_link
+            c.link,
+            c.address,
+            c.phone
           ].filter(Boolean).join(' ').toLowerCase();
           return haystack.includes(q);
         })
@@ -1075,12 +1222,15 @@
   function copyPostBrief(id) {
     const post = adminPostsCache.find(item => String(item.id) === String(id));
     if (!post) return;
+    const c = decodeContactPayload(post.contact_link);
     const text = [
       `کاربر: @${post.username}`,
       `عنوان: ${post.title}`,
       `دسته‌بندی: ${post.category}`,
       `رنگ پیشنهادی: ${post.theme_color || '#e8c66a'}`,
-      `لینک / مشخصات ارتباطی: ${post.contact_link || 'ندارد'}`,
+      `لینک: ${c.link || 'ندارد'}`,
+      `آدرس: ${c.address || 'ندارد'}`,
+      `شماره تماس: ${c.phone || 'ندارد'}`,
       `توضیحات: ${post.description}`
     ].join('\n');
 
@@ -1103,8 +1253,13 @@
     const previewItem = {
       ...post,
       image_url: document.getElementById(`img-${id}`).value.trim(),
+      contact_link: encodeContactPayload(
+        document.getElementById(`link-${id}`).value,
+        document.getElementById(`addr-${id}`).value,
+        document.getElementById(`phone-${id}`).value
+      ),
       custom_css: document.getElementById(`css-${id}`).value.trim(),
-      custom_html: document.getElementById(`html-${id}`).value
+      custom_html: document.getElementById(`html-${id}`).value.slice(0, LIMITS.description)
     };
 
     box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
@@ -1126,22 +1281,28 @@
 
     adminPostsCache = posts || [];
 
-    document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => `
+    document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => {
+      const c = decodeContactPayload(p.contact_link);
+      return `
       <div class="admin-item">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <b>${p.title}</b>
+          <b>${escapeAttr(p.title)}</b>
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-          ارسال‌کننده: @${p.username} | دسته: ${p.category} | رنگ: ${p.theme_color || '#e8c66a'}
+          ارسال‌کننده: @${escapeAttr(p.username)} | دسته: ${escapeAttr(p.category)} | رنگ: ${escapeAttr(p.theme_color || '#e8c66a')}
         </p>
-        <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${p.description}</p>
-        ${p.contact_link ? `<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">ارتباط: ${p.contact_link}</p>` : ''}
+        <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${escapeAttr(p.description)}</p>
 
         <div class="form-group" style="margin-top:8px;">
           <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
+          <div class="row-3" style="margin-bottom:6px;">
+            <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (حداکثر ۵۰ کاراکتر)" />
+            <input type="text" id="addr-${p.id}" maxlength="50" value="${escapeAttr(c.address)}" placeholder="آدرس (حداکثر ۵۰ کاراکتر)" />
+            <input type="text" id="phone-${p.id}" maxlength="50" value="${escapeAttr(c.phone)}" placeholder="شماره تماس (حداکثر ۵۰ کاراکتر)" />
+          </div>
           <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
-          <textarea id="html-${p.id}" rows="3" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری)">${p.custom_html || ''}</textarea>
+          <textarea id="html-${p.id}" rows="3" maxlength="500" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (حداکثر ۵۰۰ کاراکتر)">${escapeAttr(p.custom_html || '')}</textarea>
         </div>
 
         <div class="admin-actions">
@@ -1157,12 +1318,13 @@
 
         <div id="preview-${p.id}" class="preview-box"></div>
       </div>
-    `).join('') || '<p style="color:var(--muted); font-size:0.85rem;">هیچ درخواستی ثبت نشده است.</p>';
+    `;
+    }).join('') || '<p style="color:var(--muted); font-size:0.85rem;">هیچ درخواستی ثبت نشده است.</p>';
 
     document.getElementById('admin-users-list').innerHTML = (users || []).length
       ? users.map(u => `
           <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>@${u.username} ${u.is_admin ? '⭐ (ادمین)' : ''}</span>
+            <span>@${escapeAttr(u.username)} ${u.is_admin ? '⭐ (ادمین)' : ''}</span>
             <span style="font-size:0.8rem; color:var(--muted);">${u.created_at ? new Date(u.created_at).toLocaleDateString('fa-IR') : 'ثبت‌شده'}</span>
           </div>
         `).join('')
@@ -1171,9 +1333,14 @@
 
   async function adminUpdatePost(id, approve) {
     const image_url = document.getElementById(`img-${id}`).value.trim();
+    const contact_link = encodeContactPayload(
+      document.getElementById(`link-${id}`).value,
+      document.getElementById(`addr-${id}`).value,
+      document.getElementById(`phone-${id}`).value
+    );
     const custom_css = document.getElementById(`css-${id}`).value.trim();
-    const custom_html = document.getElementById(`html-${id}`).value;
-    await db.from('posts').update({ is_approved: approve, image_url, custom_css, custom_html }).eq('id', id);
+    const custom_html = document.getElementById(`html-${id}`).value.slice(0, LIMITS.description);
+    await db.from('posts').update({ is_approved: approve, image_url, contact_link, custom_css, custom_html }).eq('id', id);
     await loadAdminData();
     await loadPosts();
   }
@@ -1196,6 +1363,7 @@
     particleBox.appendChild(particle);
   }
 
+  updateFormCounters();
   checkSession();
 </script>
 </body>
