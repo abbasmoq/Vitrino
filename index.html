@@ -581,14 +581,18 @@
     <input
       type="text"
       id="vitrino-filter-box"
-      name="vitrino_filter_box"
+      name="vitrino_search_field_x9"
       class="search-input"
-      autocomplete="off"
+      autocomplete="new-password"
       autocorrect="off"
       autocapitalize="off"
       spellcheck="false"
+      data-lpignore="true"
+      data-1p-ignore="true"
+      data-form-type="other"
       placeholder="جستجوی عنوان، دسته‌بندی، تخصص یا کلمه کلیدی..."
       oninput="applySearchFilter()"
+      onchange="applySearchFilter()"
     />
     <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
   </div>
@@ -1366,7 +1370,35 @@
       applySearchFilter();
     }
   });
+let userFocusedSearch = false;
+  const searchBoxEl = document.getElementById('vitrino-filter-box');
 
+  if (searchBoxEl) {
+    searchBoxEl.addEventListener('pointerdown', () => {
+      userFocusedSearch = true;
+    });
+    searchBoxEl.addEventListener('focus', () => {
+      userFocusedSearch = true;
+    });
+  }
+
+  function scrubUnwantedAutofill() {
+    if (!searchBoxEl || userFocusedSearch) return;
+    if (searchBoxEl.value && searchBoxEl.value.trim().toLowerCase() === 'abbasmoq') {
+      searchBoxEl.value = '';
+      applySearchFilter();
+    }
+  }
+
+  [150, 500, 1200, 2500].forEach(delay => {
+    setTimeout(scrubUnwantedAutofill, delay);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!userFocusedSearch && e.target !== searchBoxEl) {
+      scrubUnwantedAutofill();
+    }
+  });
   updateFormCounters();
   checkSession();
 </script>
