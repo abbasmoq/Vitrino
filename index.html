@@ -291,7 +291,7 @@
         linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 6%, var(--card)), var(--card) 55%);
       border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 28%, rgba(255, 255, 255, 0.08));
       border-radius: 22px;
-      padding: 26px 24px;
+      padding: 26px 24px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -344,7 +344,7 @@
 
     .post-category-kicker {
       font-size: 0.74rem;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       color: var(--card-accent, var(--accent));
       font-weight: 700;
       margin-bottom: 6px;
@@ -368,7 +368,7 @@
     .post-desc {
       color: #d6d3c9;
       font-size: 0.92rem;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       white-space: pre-line;
       word-break: break-word;
     }
@@ -378,11 +378,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin: 0 auto 16px;
+      margin: 0 auto;
       background: color-mix(in srgb, var(--card-accent, var(--accent)) 8%, rgba(255, 255, 255, 0.03));
       color: var(--card-accent, var(--accent));
       border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
-      padding: 6px 15px;
+      padding: 6px 16px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
@@ -404,7 +404,7 @@
       border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
       border-radius: 16px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-top: 16px;
       animation: fadeIn 0.22s ease;
     }
 
@@ -493,31 +493,6 @@
       transform: translateY(-1px);
     }
 
-    .post-footer {
-      border-top: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 18%, transparent);
-      padding-top: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .post-link {
-      display: inline-block;
-      background: var(--card-accent, var(--accent));
-      color: #14171f;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.84rem;
-      padding: 7px 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.2s, opacity 0.2s;
-    }
-    .post-link:hover { opacity: 0.92; transform: translateY(-1px); }
-
     .feed-empty {
       grid-column: 1 / -1;
       text-align: center;
@@ -604,9 +579,14 @@
   <div class="search-bar-wrap">
     <span class="search-icon">⌕</span>
     <input
-      type="search"
-      id="search-input"
+      type="text"
+      id="vitrino-filter-box"
+      name="vitrino_filter_box"
       class="search-input"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
       placeholder="جستجوی عنوان، دسته‌بندی، تخصص یا کلمه کلیدی..."
       oninput="applySearchFilter()"
     />
@@ -650,7 +630,7 @@
       </div>
       <div class="form-group">
         <div class="label-row"><label for="post-category">دسته‌بندی</label></div>
-        <select id="post-category">
+        <select id="post-category" onchange="handleCategoryChange()">
           <option value="برنامه‌نویسی و وب">برنامه‌نویسی و وب</option>
           <option value="طراحی و گرافیک">طراحی و گرافیک</option>
           <option value="تولید محتوا و ترجمه">تولید محتوا و ترجمه</option>
@@ -658,6 +638,13 @@
           <option value="سایر">سایر</option>
         </select>
       </div>
+    </div>
+    <div class="form-group" id="custom-category-group" style="display:none;">
+      <div class="label-row">
+        <label for="post-custom-category">زمینه فعالیت شما چیست؟ (اختیاری)</label>
+        <span class="char-counter" id="count-custom-cat">0 / 20</span>
+      </div>
+      <input type="text" id="post-custom-category" maxlength="20" oninput="updateFormCounters()" placeholder="مثلاً: تعمیرات موبایل، عکاسی... (حداکثر ۲۰ کاراکتر)" />
     </div>
     <div class="form-group">
       <div class="label-row">
@@ -669,24 +656,24 @@
     <div class="row-3">
       <div class="form-group">
         <div class="label-row">
-          <label for="post-link">لینک (سایت، تلگرام، شبکه اجتماعی)</label>
+          <label for="post-link">لینک (اختیاری)</label>
           <span class="char-counter" id="count-link">0 / 50</span>
         </div>
-        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
+        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — سایت یا شبکه اجتماعی (تا ۵۰ کاراکتر)" />
       </div>
       <div class="form-group">
         <div class="label-row">
-          <label for="post-address">آدرس</label>
+          <label for="post-address">آدرس (اختیاری)</label>
           <span class="char-counter" id="count-address">0 / 50</span>
         </div>
-        <input type="text" id="post-address" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
+        <input type="text" id="post-address" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — مخصوص کارهای حضوری (تا ۵۰ کاراکتر)" />
       </div>
       <div class="form-group">
         <div class="label-row">
-          <label for="post-phone">شماره تماس</label>
+          <label for="post-phone">شماره تماس (اختیاری)</label>
           <span class="char-counter" id="count-phone">0 / 50</span>
         </div>
-        <input type="text" id="post-phone" maxlength="50" oninput="updateFormCounters()" placeholder="حداکثر ۵۰ کاراکتر" />
+        <input type="text" id="post-phone" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — شماره تماس یا پشتیبانی (تا ۵۰ کاراکتر)" />
       </div>
     </div>
     <div class="form-group" style="max-width: 240px;">
@@ -722,6 +709,7 @@
 
   const LIMITS = {
     title: 60,
+    customCategory: 20,
     description: 500,
     link: 50,
     address: 50,
@@ -735,9 +723,27 @@
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
 
+  function shuffleArray(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function handleCategoryChange() {
+    const select = document.getElementById('post-category');
+    const group = document.getElementById('custom-category-group');
+    if (!select || !group) return;
+    group.style.display = select.value === 'سایر' ? 'block' : 'none';
+    updateFormCounters();
+  }
+
   function updateFormCounters() {
     const pairs = [
       ['post-title', 'count-title', LIMITS.title],
+      ['post-custom-category', 'count-custom-cat', LIMITS.customCategory],
       ['post-desc', 'count-desc', LIMITS.description],
       ['post-link', 'count-link', LIMITS.link],
       ['post-address', 'count-address', LIMITS.address],
@@ -758,6 +764,9 @@
     const cleanLink = String(link || '').trim().slice(0, LIMITS.link);
     const cleanAddress = String(address || '').trim().slice(0, LIMITS.address);
     const cleanPhone = String(phone || '').trim().slice(0, LIMITS.phone);
+    if (!cleanLink && !cleanAddress && !cleanPhone) {
+      return '';
+    }
     if (!cleanAddress && !cleanPhone) {
       return cleanLink;
     }
@@ -844,7 +853,10 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     if (!isVisible) {
       el.classList.add('active');
-      if (id === 'submit-panel') updateFormCounters();
+      if (id === 'submit-panel') {
+        handleCategoryChange();
+        updateFormCounters();
+      }
     }
   }
 
@@ -930,7 +942,10 @@
 
   async function submitPost() {
     const title = document.getElementById('post-title').value.trim().slice(0, LIMITS.title);
-    const category = document.getElementById('post-category').value;
+    const selectedCategory = document.getElementById('post-category').value;
+    const customCategory = document.getElementById('post-custom-category').value.trim().slice(0, LIMITS.customCategory);
+    const category = selectedCategory === 'سایر' && customCategory ? customCategory : selectedCategory;
+
     const description = document.getElementById('post-desc').value.trim().slice(0, LIMITS.description);
     const linkVal = document.getElementById('post-link').value.trim().slice(0, LIMITS.link);
     const addressVal = document.getElementById('post-address').value.trim().slice(0, LIMITS.address);
@@ -960,6 +975,7 @@
 
     msg.textContent = 'پست شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
     document.getElementById('post-title').value = '';
+    document.getElementById('post-custom-category').value = '';
     document.getElementById('post-desc').value = '';
     document.getElementById('post-link').value = '';
     document.getElementById('post-address').value = '';
@@ -1096,14 +1112,6 @@
         </div>`);
     }
 
-    if (!rows.length) {
-      rows.push(`
-        <div class="spec-row">
-          <span class="spec-label">اطلاعات تماس:</span>
-          <span class="spec-value" style="color:var(--muted);">ثبت نشده</span>
-        </div>`);
-    }
-
     return rows.join('');
   }
 
@@ -1115,13 +1123,6 @@
       : shortDesc;
 
     const contact = decodeContactPayload(p.contact_link);
-    const footerBtn = contact.link && isClickableUrl(contact.link)
-      ? `<a href="${escapeAttr(normalizeHref(contact.link))}" target="_blank" rel="noopener noreferrer" class="post-link">مشاهده و ارتباط ↗</a>`
-      : (contact.phone
-          ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(contact.phone)}')">کپی شماره تماس</button>`
-          : (contact.address
-              ? `<button type="button" class="post-link" onclick="copyValue(this, '${escapeAttr(contact.address)}')">کپی آدرس</button>`
-              : ''));
 
     return `
       <article id="card-${p.id}" class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
@@ -1139,25 +1140,19 @@
             <div class="details-body">${escapeAttr(extraText)}</div>
             <div class="details-specs">
               <div class="spec-row">
-                <span class="spec-label">دسته‌بندی:</span>
+                <span class="spec-label">زمینه فعالیت:</span>
                 <span class="spec-value">${escapeAttr(p.category || 'سایر')}</span>
-              </div>
-              <div class="spec-row">
-                <span class="spec-label">وضعیت:</span>
-                <span class="spec-value">${p.is_approved ? 'منتشرشده' : 'در انتظار تایید'}</span>
               </div>
               ${renderContactSpecs(contact)}
             </div>
           </div>
         </div>
-
-        ${footerBtn ? `<div class="post-footer">${footerBtn}</div>` : ''}
       </article>
     `;
   }
 
   function applySearchFilter() {
-    const input = document.getElementById('search-input');
+    const input = document.getElementById('vitrino-filter-box');
     const clearBtn = document.getElementById('search-clear');
     const feed = document.getElementById('feed');
     const q = (input.value || '').trim().toLowerCase();
@@ -1194,18 +1189,19 @@
   }
 
   function clearSearch() {
-    const input = document.getElementById('search-input');
+    const input = document.getElementById('vitrino-filter-box');
     input.value = '';
     applySearchFilter();
     input.focus();
   }
 
   async function loadPosts() {
-    const { data: posts, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
+    const { data: posts, error } = await db.from('posts').select('*');
     const feed = document.getElementById('feed');
     if (error) { feed.innerHTML = '<p class="feed-empty">خطا در دریافت اطلاعات.</p>'; return; }
 
-    allVisiblePosts = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    const approvedOrOwn = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    allVisiblePosts = shuffleArray(approvedOrOwn);
     applySearchFilter();
   }
 
@@ -1226,7 +1222,7 @@
     const text = [
       `کاربر: @${post.username}`,
       `عنوان: ${post.title}`,
-      `دسته‌بندی: ${post.category}`,
+      `زمینه فعالیت: ${post.category}`,
       `رنگ پیشنهادی: ${post.theme_color || '#e8c66a'}`,
       `لینک: ${c.link || 'ندارد'}`,
       `آدرس: ${c.address || 'ندارد'}`,
@@ -1290,19 +1286,19 @@
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-          ارسال‌کننده: @${escapeAttr(p.username)} | دسته: ${escapeAttr(p.category)} | رنگ: ${escapeAttr(p.theme_color || '#e8c66a')}
+          ارسال‌کننده: @${escapeAttr(p.username)} | زمینه: ${escapeAttr(p.category)} | رنگ: ${escapeAttr(p.theme_color || '#e8c66a')}
         </p>
         <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${escapeAttr(p.description)}</p>
 
         <div class="form-group" style="margin-top:8px;">
           <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
           <div class="row-3" style="margin-bottom:6px;">
-            <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (حداکثر ۵۰ کاراکتر)" />
-            <input type="text" id="addr-${p.id}" maxlength="50" value="${escapeAttr(c.address)}" placeholder="آدرس (حداکثر ۵۰ کاراکتر)" />
-            <input type="text" id="phone-${p.id}" maxlength="50" value="${escapeAttr(c.phone)}" placeholder="شماره تماس (حداکثر ۵۰ کاراکتر)" />
+            <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (اختیاری - تا ۵۰ کاراکتر)" />
+            <input type="text" id="addr-${p.id}" maxlength="50" value="${escapeAttr(c.address)}" placeholder="آدرس (اختیاری - تا ۵۰ کاراکتر)" />
+            <input type="text" id="phone-${p.id}" maxlength="50" value="${escapeAttr(c.phone)}" placeholder="شماره تماس (اختیاری - تا ۵۰ کاراکتر)" />
           </div>
           <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
-          <textarea id="html-${p.id}" rows="3" maxlength="500" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (حداکثر ۵۰۰ کاراکتر)">${escapeAttr(p.custom_html || '')}</textarea>
+          <textarea id="html-${p.id}" rows="3" maxlength="500" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری - تا ۵۰۰ کاراکتر)">${escapeAttr(p.custom_html || '')}</textarea>
         </div>
 
         <div class="admin-actions">
@@ -1362,6 +1358,14 @@
     particle.style.opacity = Math.random();
     particleBox.appendChild(particle);
   }
+
+  window.addEventListener('pageshow', () => {
+    const searchEl = document.getElementById('vitrino-filter-box');
+    if (searchEl && searchEl.value) {
+      searchEl.value = '';
+      applySearchFilter();
+    }
+  });
 
   updateFormCounters();
   checkSession();
