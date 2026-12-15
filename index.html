@@ -548,6 +548,7 @@
 
     .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .admin-item { background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 14px; border-radius: 14px; margin-bottom: 12px; }
+    .admin-edit-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: block; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .preview-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none; }
     .preview-box.active { display: block; }
@@ -721,6 +722,13 @@
     phone: 50
   };
 
+  const PRESET_CATEGORIES = [
+    'برنامه‌نویسی و وب',
+    'طراحی و گرافیک',
+    'تولید محتوا و ترجمه',
+    'فروشگاه و خدمات'
+  ];
+
   let currentUser = null;
   let currentProfile = null;
   let allVisiblePosts = [];
@@ -743,6 +751,24 @@
     if (!select || !group) return;
     group.style.display = select.value === 'سایر' ? 'block' : 'none';
     updateFormCounters();
+  }
+
+  function handleAdminCategoryChange(id) {
+    const select = document.getElementById(`cat-select-${id}`);
+    const customWrap = document.getElementById(`cat-custom-wrap-${id}`);
+    if (!select || !customWrap) return;
+    customWrap.style.display = select.value === 'سایر' ? 'block' : 'none';
+  }
+
+  function resolveAdminCategory(id) {
+    const select = document.getElementById(`cat-select-${id}`);
+    const customInput = document.getElementById(`cat-custom-${id}`);
+    const selected = select ? select.value : 'سایر';
+    const customVal = customInput ? customInput.value.trim().slice(0, LIMITS.customCategory) : '';
+    if (selected === 'سایر') {
+      return customVal || 'سایر';
+    }
+    return selected;
   }
 
   function updateFormCounters() {
@@ -1257,15 +1283,20 @@
     const post = adminPostsCache.find(item => String(item.id) === String(id));
     if (!post) return;
     const c = decodeContactPayload(post.contact_link);
+    const currentTitle = document.getElementById(`title-${id}`)?.value.trim() || post.title;
+    const currentCategory = resolveAdminCategory(id);
+    const currentColor = document.getElementById(`color-${id}`)?.value || post.theme_color || '#e8c66a';
+    const currentDesc = document.getElementById(`desc-${id}`)?.value.trim() || post.description;
+
     const text = [
       `کاربر: @${post.username}`,
-      `عنوان: ${post.title}`,
-      `زمینه فعالیت: ${post.category}`,
-      `رنگ پیشنهادی: ${post.theme_color || '#e8c66a'}`,
+      `عنوان: ${currentTitle}`,
+      `زمینه فعالیت: ${currentCategory}`,
+      `رنگ کارت: ${currentColor}`,
       `لینک: ${c.link || 'ندارد'}`,
       `آدرس: ${c.address || 'ندارد'}`,
       `شماره تماس: ${c.phone || 'ندارد'}`,
-      `توضیحات: ${post.description}`
+      `توضیحات: ${currentDesc}`
     ].join('\n');
 
     copyValue(null, text);
@@ -1286,6 +1317,10 @@
 
     const previewItem = {
       ...post,
+      title: document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title) || post.title,
+      category: resolveAdminCategory(id),
+      description: document.getElementById(`desc-${id}`).value.trim().slice(0, LIMITS.description) || post.description,
+      theme_color: document.getElementById(`color-${id}`).value || post.theme_color || '#e8c66a',
       image_url: document.getElementById(`img-${id}`).value.trim(),
       contact_link: encodeContactPayload(
         document.getElementById(`link-${id}`).value,
@@ -1298,6 +1333,25 @@
 
     box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
     box.classList.add('active');
+  }
+
+  function renderCategorySelectHtml(id, currentCategory) {
+    const cleanCat = String(currentCategory || '').trim();
+    const isPreset = PRESET_CATEGORIES.includes(cleanCat);
+    const selectVal = isPreset ? cleanCat : 'سایر';
+    const customVal = isPreset ? '' : cleanCat.slice(0, LIMITS.customCategory);
+
+    const optionsHtml = [
+      ...PRESET_CATEGORIES.map(cat => `<option value="${escapeAttr(cat)}" ${selectVal === cat ? 'selected' : ''}>${escapeAttr(cat)}</option>`),
+      `<option value="سایر" ${selectVal === 'سایر' ? 'selected' : ''}>سایر</option>`
+    ].join('');
+
+    return `
+      <select id="cat-select-${id}" onchange="handleAdminCategoryChange('${id}')">${optionsHtml}</select>
+      <div id="cat-custom-wrap-${id}" style="margin-top:6px; display:${selectVal === 'سایر' ? 'block' : 'none'};">
+        <input type="text" id="cat-custom-${id}" maxlength="20" value="${escapeAttr(customVal)}" placeholder="زمینه دلخواه (حداکثر ۲۰ کاراکتر)" />
+      </div>
+    `;
   }
 
   async function loadAdminData() {
@@ -1324,17 +1378,44 @@
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-          ارسال‌کننده: @${escapeAttr(p.username)} | زمینه: ${escapeAttr(p.category)} | رنگ: ${escapeAttr(p.theme_color || '#e8c66a')}
+          ارسال‌کننده: @${escapeAttr(p.username)} | زمینه فعلی: ${escapeAttr(p.category)} | رنگ فعلی: ${escapeAttr(p.theme_color || '#e8c66a')}
         </p>
-        <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:8px; white-space:pre-line;">${escapeAttr(p.description)}</p>
 
         <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود" style="margin-bottom:6px;" />
+          <div class="row" style="margin-bottom:6px;">
+            <div>
+              <label class="admin-edit-label">عنوان کارت (تا ۶۰ کاراکتر)</label>
+              <input type="text" id="title-${p.id}" maxlength="60" value="${escapeAttr(p.title || '')}" placeholder="عنوان کارت" />
+            </div>
+            <div>
+              <label class="admin-edit-label">زمینه فعالیت</label>
+              ${renderCategorySelectHtml(p.id, p.category)}
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:6px; align-items:end;">
+            <div>
+              <label class="admin-edit-label">لینک مستقیم لوگو یا عکس (URL) - خالی بماند خودکار ساخته می‌شود</label>
+              <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک لوگو یا عکس (اختیاری)" />
+            </div>
+            <div>
+              <label class="admin-edit-label">رنگ تم کارت</label>
+              <input type="color" id="color-${p.id}" value="${escapeAttr(p.theme_color || '#e8c66a')}" style="height:42px; padding:4px;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:6px;">
+            <label class="admin-edit-label">توضیحات اصلی کارت (تا ۵۰۰ کاراکتر)</label>
+            <textarea id="desc-${p.id}" rows="3" maxlength="500" placeholder="توضیحات اصلی کارت...">${escapeAttr(p.description || '')}</textarea>
+          </div>
+
+          <label class="admin-edit-label">اطلاعات ارتباطی و آدرس (همه اختیاری - هر کدام تا ۵۰ کاراکتر)</label>
           <div class="row-3" style="margin-bottom:6px;">
             <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (اختیاری - تا ۵۰ کاراکتر)" />
             <input type="text" id="addr-${p.id}" maxlength="50" value="${escapeAttr(c.address)}" placeholder="آدرس (اختیاری - تا ۵۰ کاراکتر)" />
             <input type="text" id="phone-${p.id}" maxlength="50" value="${escapeAttr(c.phone)}" placeholder="شماره تماس (اختیاری - تا ۵۰ کاراکتر)" />
           </div>
+
           <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
           <textarea id="html-${p.id}" rows="3" maxlength="500" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری - تا ۵۰۰ کاراکتر)">${escapeAttr(p.custom_html || '')}</textarea>
         </div>
@@ -1366,6 +1447,11 @@
   }
 
   async function adminUpdatePost(id, approve) {
+    const existing = adminPostsCache.find(item => String(item.id) === String(id));
+    const title = (document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title)) || existing?.title || '';
+    const category = resolveAdminCategory(id);
+    const description = (document.getElementById(`desc-${id}`).value.trim().slice(0, LIMITS.description)) || existing?.description || '';
+    const theme_color = document.getElementById(`color-${id}`).value || existing?.theme_color || '#e8c66a';
     const image_url = document.getElementById(`img-${id}`).value.trim();
     const contact_link = encodeContactPayload(
       document.getElementById(`link-${id}`).value,
@@ -1374,7 +1460,19 @@
     );
     const custom_css = document.getElementById(`css-${id}`).value.trim();
     const custom_html = document.getElementById(`html-${id}`).value.slice(0, LIMITS.description);
-    await db.from('posts').update({ is_approved: approve, image_url, contact_link, custom_css, custom_html }).eq('id', id);
+
+    await db.from('posts').update({
+      is_approved: approve,
+      title,
+      category,
+      description,
+      theme_color,
+      image_url,
+      contact_link,
+      custom_css,
+      custom_html
+    }).eq('id', id);
+
     await loadAdminData();
     await loadPosts();
   }
