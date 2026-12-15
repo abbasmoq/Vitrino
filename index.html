@@ -87,6 +87,12 @@
       border-bottom: 1px solid rgba(232, 198, 106, 0.12);
     }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .brand-mini {
       font-size: 0.95rem;
       letter-spacing: 2.5px;
@@ -95,6 +101,23 @@
       font-weight: 800;
     }
     .brand-mini span { color: var(--accent); }
+
+    .idea-top-btn {
+      background: rgba(101, 214, 160, 0.1);
+      border: 1px solid rgba(101, 214, 160, 0.34);
+      color: #a7f3d0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .idea-top-btn:hover {
+      background: rgba(101, 214, 160, 0.2);
+      border-color: var(--success);
+      transform: translateY(-1px);
+    }
 
     .nav-actions {
       display: flex;
@@ -550,7 +573,7 @@
     @media (max-width: 720px) { .row-3 { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
-    .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
     .admin-item { background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 14px; border-radius: 14px; margin-bottom: 12px; }
     .admin-edit-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: block; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -566,7 +589,10 @@
 
 <div class="container">
   <div class="topbar">
-    <div class="brand-mini">VITR<span>INO</span></div>
+    <div class="brand-group">
+      <div class="brand-mini">VITR<span>INO</span></div>
+      <button type="button" class="idea-top-btn" onclick="togglePanel('idea-panel')">💡 پیشنهادات</button>
+    </div>
     <div id="auth-buttons" class="nav-actions">
       <button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
     </div>
@@ -601,6 +627,31 @@
       oninput="applySearchFilter()"
     />
     <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
+  </div>
+
+  <div id="idea-panel" class="panel">
+    <h2>
+      <span>💡 ارسال ایده و پیشنهاد برای بهبود سایت</span>
+      <button class="btn btn-sm" onclick="togglePanel('idea-panel')">بستن</button>
+    </h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+      اگر ایده، قابلیت جدید یا پیشنهادی برای بهتر شدن ویترینو دارید، اینجا بنویسید تا بررسی و در صورت امکان پیاده‌سازی کنیم.
+    </p>
+    <div class="form-group" id="idea-name-group">
+      <div class="label-row">
+        <label for="idea-sender">نام یا آیدی شما (اختیاری)</label>
+      </div>
+      <input type="text" id="idea-sender" maxlength="40" placeholder="مثلاً: علی یا @ali_dev" />
+    </div>
+    <div class="form-group">
+      <div class="label-row">
+        <label for="idea-text">متن ایده یا پیشنهاد</label>
+        <span class="char-counter" id="count-idea">0 / 500</span>
+      </div>
+      <textarea id="idea-text" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="ایده یا پیشنهاد خود را بنویسید..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitIdea()">ارسال پیشنهاد</button>
+    <p id="idea-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
   </div>
 
   <div id="auth-panel" class="panel">
@@ -700,10 +751,12 @@
       <button class="btn btn-sm" onclick="togglePanel('admin-panel')">بستن</button>
     </h2>
     <div class="admin-tabs">
-      <button class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">مدیریت پست‌ها</button>
-      <button class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
+      <button id="tab-btn-posts" class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">مدیریت پست‌ها</button>
+      <button id="tab-btn-ideas" class="btn btn-sm" onclick="switchAdminTab('ideas')">💡 پیشنهادات و ایده‌ها</button>
+      <button id="tab-btn-users" class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
     </div>
     <div id="admin-posts-list">در حال بارگذاری...</div>
+    <div id="admin-ideas-list" style="display:none;">در حال بارگذاری...</div>
     <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
   </div>
 
@@ -717,10 +770,13 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const IDEA_MARKER = '__IDEA__';
+
   const LIMITS = {
     title: 60,
     customCategory: 20,
     description: 500,
+    idea: 500,
     cardTeaser: 92,
     link: 50,
     address: 50,
@@ -738,8 +794,10 @@
   let currentProfile = null;
   let allVisiblePosts = [];
   let adminPostsCache = [];
+  let adminIdeasCache = [];
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
+  const isIdeaRecord = (post) => String(post?.category || '').trim() === IDEA_MARKER;
 
   function shuffleArray(list) {
     const arr = [...list];
@@ -789,7 +847,8 @@
       ['post-desc', 'count-desc', LIMITS.description],
       ['post-link', 'count-link', LIMITS.link],
       ['post-address', 'count-address', LIMITS.address],
-      ['post-phone', 'count-phone', LIMITS.phone]
+      ['post-phone', 'count-phone', LIMITS.phone],
+      ['idea-text', 'count-idea', LIMITS.idea]
     ];
     for (const [inputId, counterId, max] of pairs) {
       const el = document.getElementById(inputId);
@@ -898,6 +957,14 @@
       if (id === 'submit-panel') {
         handleCategoryChange();
         updateFormCounters();
+      } else if (id === 'idea-panel') {
+        const senderInput = document.getElementById('idea-sender');
+        if (senderInput && currentUser && !senderInput.value.trim()) {
+          const uname = currentProfile?.username || currentUser.email.split('@')[0];
+          senderInput.value = `@${uname}`;
+        }
+        document.getElementById('idea-msg').textContent = '';
+        updateFormCounters();
       }
     }
   }
@@ -980,6 +1047,53 @@
     html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ ثبت کار جدید</button>`;
     html += `<button class="btn btn-sm btn-ghost-danger" onclick="logout()">خروج</button>`;
     container.innerHTML = html;
+  }
+
+  async function submitIdea() {
+    const senderRaw = document.getElementById('idea-sender').value.trim().slice(0, 40);
+    const ideaText = document.getElementById('idea-text').value.trim().slice(0, LIMITS.idea);
+    const msg = document.getElementById('idea-msg');
+
+    if (!ideaText) {
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'لطفاً متن ایده یا پیشنهاد خود را بنویسید.';
+      return;
+    }
+
+    const fallbackUser = currentUser
+      ? (currentProfile?.username || currentUser.email.split('@')[0])
+      : 'مهمان';
+    const senderName = senderRaw || fallbackUser;
+
+    const payload = {
+      username: senderName,
+      title: 'پیشنهاد کاربر',
+      category: IDEA_MARKER,
+      description: ideaText,
+      contact_link: '',
+      theme_color: '#65d6a0',
+      is_approved: false
+    };
+    if (currentUser && currentUser.id) {
+      payload.user_id = currentUser.id;
+    }
+
+    const { error } = await db.from('posts').insert(payload);
+
+    if (error) {
+      msg.style.color = '#fca5a5';
+      if (error.message && error.message.includes('MAX_POSTS_REACHED')) {
+        msg.textContent = 'سقف ارسال برای این حساب پر شده است؛ برای ارسال پیشنهاد می‌توانید از حساب مهمان (پس از خروج) استفاده کنید.';
+      } else {
+        msg.textContent = 'خطا در ارسال پیشنهاد: ' + error.message;
+      }
+      return;
+    }
+
+    msg.style.color = 'var(--success)';
+    msg.textContent = 'ممنون! پیشنهاد شما با موفقیت ثبت شد و توسط ادمین بررسی می‌شود.';
+    document.getElementById('idea-text').value = '';
+    updateFormCounters();
   }
 
   async function submitPost() {
@@ -1275,7 +1389,8 @@
     const feed = document.getElementById('feed');
     if (error) { feed.innerHTML = '<p class="feed-empty">خطا در دریافت اطلاعات.</p>'; return; }
 
-    const approvedOrOwn = (posts || []).filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
+    const nonIdeas = (posts || []).filter(p => !isIdeaRecord(p));
+    const approvedOrOwn = nonIdeas.filter(p => p.is_approved || (currentUser && p.user_id === currentUser.id));
     allVisiblePosts = shuffleArray(approvedOrOwn);
     applySearchFilter();
   }
@@ -1287,7 +1402,12 @@
 
   function switchAdminTab(tab) {
     document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
+    document.getElementById('admin-ideas-list').style.display = tab === 'ideas' ? 'block' : 'none';
     document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
+
+    document.getElementById('tab-btn-posts').classList.toggle('btn-primary', tab === 'posts');
+    document.getElementById('tab-btn-ideas').classList.toggle('btn-primary', tab === 'ideas');
+    document.getElementById('tab-btn-users').classList.toggle('btn-primary', tab === 'users');
   }
 
   function copyPostBrief(id) {
@@ -1312,6 +1432,12 @@
 
     copyValue(null, text);
     alert('مشخصات درخواست کپی شد.');
+  }
+
+  function copyIdeaText(btn, id) {
+    const idea = adminIdeasCache.find(item => String(item.id) === String(id));
+    if (!idea) return;
+    copyValue(btn, idea.description || '');
   }
 
   function togglePreview(id) {
@@ -1368,7 +1494,7 @@
   }
 
   async function loadAdminData() {
-    const { data: posts, error: postsErr } = await db
+    const { data: allRows, error: postsErr } = await db
       .from('posts')
       .select('*')
       .order('created_at', { ascending: false });
@@ -1377,10 +1503,18 @@
       .from('profiles')
       .select('*');
 
-    console.log('posts:', posts, 'postsErr:', postsErr);
+    console.log('posts:', allRows, 'postsErr:', postsErr);
     console.log('users:', users, 'usersErr:', usersErr);
 
-    adminPostsCache = posts || [];
+    adminPostsCache = (allRows || []).filter(item => !isIdeaRecord(item));
+    adminIdeasCache = (allRows || []).filter(item => isIdeaRecord(item));
+
+    const ideasTabBtn = document.getElementById('tab-btn-ideas');
+    if (ideasTabBtn) {
+      ideasTabBtn.textContent = adminIdeasCache.length
+        ? `💡 پیشنهادات و ایده‌ها (${adminIdeasCache.length})`
+        : '💡 پیشنهادات و ایده‌ها';
+    }
 
     document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => {
       const c = decodeContactPayload(p.contact_link);
@@ -1448,6 +1582,22 @@
     `;
     }).join('') || '<p style="color:var(--muted); font-size:0.85rem;">هیچ درخواستی ثبت نشده است.</p>';
 
+    document.getElementById('admin-ideas-list').innerHTML = adminIdeasCache.length
+      ? adminIdeasCache.map(idea => `
+          <div class="admin-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <b style="color:var(--success);">💡 از طرف: ${escapeAttr(idea.username || 'مهمان')}</b>
+              <span style="font-size:0.78rem; color:var(--muted);">${idea.created_at ? new Date(idea.created_at).toLocaleDateString('fa-IR') : ''}</span>
+            </div>
+            <p style="font-size:0.9rem; color:#e4e0d5; white-space:pre-line; word-break:break-word;">${escapeAttr(idea.description || '')}</p>
+            <div class="admin-actions">
+              <button class="btn btn-sm" onclick="copyIdeaText(this, '${idea.id}')">کپی متن ایده</button>
+              <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${idea.id}')">حذف ایده</button>
+            </div>
+          </div>
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">هنوز ایده یا پیشنهادی ثبت نشده است.</p>';
+
     document.getElementById('admin-users-list').innerHTML = (users || []).length
       ? users.map(u => `
           <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
@@ -1489,7 +1639,7 @@
   }
 
   async function adminDeletePost(id) {
-    if (!confirm('این پست حذف شود؟')) return;
+    if (!confirm('این مورد حذف شود؟')) return;
     await db.from('posts').delete().eq('id', id);
     await loadAdminData();
     await loadPosts();
