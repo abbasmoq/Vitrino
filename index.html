@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vitrino | پل ارتباطی تخصص‌ها و کسب‌وکارها</title>
+  <title>Vitrino | معرفی پیج، جذب مشتری و ارتباط تخصص‌ها</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -205,7 +205,7 @@
 
     .hero {
       text-align: center;
-      max-width: 680px;
+      max-width: 780px;
       margin: 26px auto 26px;
     }
 
@@ -231,7 +231,7 @@
     }
 
     .hero h1 {
-      font-size: clamp(1.18rem, 3.8vw, 1.85rem);
+      font-size: clamp(1.12rem, 3.6vw, 1.82rem);
       font-weight: 800;
       color: var(--text);
       line-height: 1.45;
@@ -241,9 +241,12 @@
 
     .hero-sub {
       color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.75;
-      max-width: 560px;
+      font-size: clamp(0.76rem, 2.55vw, 0.92rem);
+      line-height: 1.65;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
       margin: 0 auto;
     }
 
@@ -617,8 +620,8 @@
       <polygon points="150,92 104,172 196,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
     </svg>
     <div class="eyebrow">VITRINO SHOWCASE</div>
-    <h1>پل ارتباطی تخصص‌ها، کسب‌وکارها و فرصت‌های همکاری</h1>
-    <p class="hero-sub">تخصص، پیج کاری یا کسب‌وکار خود را معرفی کنید تا دیگران شما را پیدا کنند — یا همکار و متخصص مورد نظرتان را بیابید.</p>
+    <h1>معرفی پیج، جذب مشتری و ارتباط تخصص‌ها</h1>
+    <p class="hero-sub">پیج یا کسب‌وکار خود را تبلیغ کنید تا مشتری جذب کنید، تخصصتان را معرفی کنید و همکار بیابید.</p>
   </div>
 
   <div class="search-bar-wrap">
@@ -636,7 +639,7 @@
       data-1p-ignore="true"
       data-bwignore="true"
       data-form-type="other"
-      placeholder="جستجوی تخصص، پیج کاری، کسب‌وکار یا همکاری..."
+      placeholder="جستجوی پیج، تخصص، مشتری، کسب‌وکار یا همکاری..."
       oninput="applySearchFilter()"
     />
     <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
@@ -691,16 +694,16 @@
 
   <div id="submit-panel" class="panel">
     <h2>
-      <span>معرفی تخصص، پیج کاری یا درخواست همکاری</span>
+      <span>معرفی پیج، تخصص یا فرصت همکاری</span>
       <button class="btn btn-sm" onclick="togglePanel('submit-panel')">بستن</button>
     </h2>
     <div class="row">
       <div class="form-group">
         <div class="label-row">
-          <label for="post-title">عنوان تخصص، پیج کاری یا همکاری</label>
+          <label for="post-title">عنوان پیج، تخصص یا همکاری</label>
           <span class="char-counter" id="count-title">0 / 60</span>
         </div>
-        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="مثلاً: طراحی سایت، پیج فروشگاه یا استخدام تدوینگر" />
+        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="مثلاً: پیج فروشگاه، طراحی سایت یا استخدام همکار" />
       </div>
       <div class="form-group">
         <div class="label-row"><label for="post-category">دسته‌بندی</label></div>
@@ -722,10 +725,10 @@
     </div>
     <div class="form-group">
       <div class="label-row">
-        <label for="post-desc">توضیحات (مهارت‌ها، خدمات، پیج کاری یا شرایط همکاری)</label>
+        <label for="post-desc">توضیحات (معرفی پیج، خدمات، تخصص یا شرایط همکاری)</label>
         <span class="char-counter" id="count-desc">0 / 500</span>
       </div>
-      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="حداکثر ۵۰۰ کاراکتر درباره تخصص، کسب‌وکار یا فردی که برای همکاری دنبالش هستید..."></textarea>
+      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="حداکثر ۵۰۰ کاراکتر درباره پیج، محصولات یا خدمات، تخصص یا همکاری مد نظرتان..."></textarea>
     </div>
     <div class="row-3">
       <div class="form-group">
@@ -1059,7 +1062,7 @@
     const isAdmin = Boolean(currentProfile?.is_admin);
 
     let html = `<button class="user-chip ${isAdmin ? 'admin-chip' : ''}" onclick="handleNameClick()" title="${isAdmin ? 'باز کردن پنل مدیریت' : 'حساب کاربری'}">${isAdmin ? '✦ ' : ''}@${displayName}</button>`;
-    html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ معرفی تخصص یا کسب‌وکار</button>`;
+    html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ معرفی پیج یا تخصص</button>`;
     html += ideaBtnHtml;
     html += `<button class="btn btn-sm btn-ghost-danger" onclick="logout()">خروج</button>`;
     container.innerHTML = html;
