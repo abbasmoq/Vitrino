@@ -368,9 +368,13 @@
 
     .post-desc {
       color: #d6d3c9;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-bottom: 16px;
-      white-space: pre-line;
+      min-height: 3.1em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
       word-break: break-word;
     }
 
@@ -717,6 +721,7 @@
     title: 60,
     customCategory: 20,
     description: 500,
+    cardTeaser: 92,
     link: 50,
     address: 50,
     phone: 50
@@ -743,6 +748,12 @@
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
+  }
+
+  function makeShortTeaser(text, maxLen = LIMITS.cardTeaser) {
+    const singleLine = String(text || '').replace(/\s+/g, ' ').trim();
+    if (singleLine.length <= maxLen) return singleLine;
+    return singleLine.slice(0, maxLen).trimEnd() + '...';
   }
 
   function handleCategoryChange() {
@@ -1148,10 +1159,10 @@
 
   function renderPostCard(p) {
     const shortTitle = String(p.title || '').slice(0, LIMITS.title);
-    const shortDesc = String(p.description || '').slice(0, LIMITS.description);
-    const extraText = (p.custom_html && p.custom_html.trim())
-      ? p.custom_html.slice(0, LIMITS.description)
-      : shortDesc;
+    const fullText = (p.custom_html && p.custom_html.trim())
+      ? p.custom_html.trim().slice(0, LIMITS.description)
+      : String(p.description || '').trim().slice(0, LIMITS.description);
+    const teaserText = makeShortTeaser(fullText, LIMITS.cardTeaser);
 
     const contact = decodeContactPayload(p.contact_link);
 
@@ -1162,13 +1173,13 @@
           <div class="post-category-kicker">${escapeAttr(p.category)}</div>
           <h2 class="post-title">${escapeAttr(shortTitle)} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
           <div class="post-divider"></div>
-          <div class="post-desc">${escapeAttr(shortDesc)}</div>
+          <div class="post-desc">${escapeAttr(teaserText)}</div>
 
           <button id="expand-btn-${p.id}" type="button" class="expand-btn" onclick="toggleCardDetails('${p.id}')">جزئیات بیشتر ↓</button>
 
           <div id="drawer-${p.id}" class="details-drawer">
-            <div class="details-heading">اطلاعات و مشخصات تکمیلی</div>
-            <div class="details-body">${escapeAttr(extraText)}</div>
+            <div class="details-heading">توضیحات کامل و اطلاعات ارتباطی</div>
+            <div class="details-body">${escapeAttr(fullText)}</div>
             <div class="details-specs">
               <div class="spec-row">
                 <span class="spec-label">زمینه فعالیت:</span>
@@ -1286,7 +1297,7 @@
     const currentTitle = document.getElementById(`title-${id}`)?.value.trim() || post.title;
     const currentCategory = resolveAdminCategory(id);
     const currentColor = document.getElementById(`color-${id}`)?.value || post.theme_color || '#e8c66a';
-    const currentDesc = document.getElementById(`desc-${id}`)?.value.trim() || post.description;
+    const currentMainText = document.getElementById(`html-${id}`)?.value.trim() || post.description;
 
     const text = [
       `کاربر: @${post.username}`,
@@ -1296,7 +1307,7 @@
       `لینک: ${c.link || 'ندارد'}`,
       `آدرس: ${c.address || 'ندارد'}`,
       `شماره تماس: ${c.phone || 'ندارد'}`,
-      `توضیحات: ${currentDesc}`
+      `متن توضیحات: ${currentMainText}`
     ].join('\n');
 
     copyValue(null, text);
@@ -1315,11 +1326,13 @@
       return;
     }
 
+    const unifiedText = document.getElementById(`html-${id}`).value.trim().slice(0, LIMITS.description) || post.description;
+
     const previewItem = {
       ...post,
       title: document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title) || post.title,
       category: resolveAdminCategory(id),
-      description: document.getElementById(`desc-${id}`).value.trim().slice(0, LIMITS.description) || post.description,
+      description: unifiedText,
       theme_color: document.getElementById(`color-${id}`).value || post.theme_color || '#e8c66a',
       image_url: document.getElementById(`img-${id}`).value.trim(),
       contact_link: encodeContactPayload(
@@ -1328,7 +1341,7 @@
         document.getElementById(`phone-${id}`).value
       ),
       custom_css: document.getElementById(`css-${id}`).value.trim(),
-      custom_html: document.getElementById(`html-${id}`).value.slice(0, LIMITS.description)
+      custom_html: unifiedText
     };
 
     box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
@@ -1371,6 +1384,8 @@
 
     document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => {
       const c = decodeContactPayload(p.contact_link);
+      const unifiedBody = (p.custom_html && p.custom_html.trim()) ? p.custom_html.trim() : (p.description || '');
+
       return `
       <div class="admin-item">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -1404,11 +1419,6 @@
             </div>
           </div>
 
-          <div style="margin-bottom:6px;">
-            <label class="admin-edit-label">توضیحات اصلی کارت (تا ۵۰۰ کاراکتر)</label>
-            <textarea id="desc-${p.id}" rows="3" maxlength="500" placeholder="توضیحات اصلی کارت...">${escapeAttr(p.description || '')}</textarea>
-          </div>
-
           <label class="admin-edit-label">اطلاعات ارتباطی و آدرس (همه اختیاری - هر کدام تا ۵۰ کاراکتر)</label>
           <div class="row-3" style="margin-bottom:6px;">
             <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (اختیاری - تا ۵۰ کاراکتر)" />
@@ -1417,7 +1427,9 @@
           </div>
 
           <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
-          <textarea id="html-${p.id}" rows="3" maxlength="500" placeholder="متن یا جزئیات بیشتر برای بخش بازشونده کارت (اختیاری - تا ۵۰۰ کاراکتر)">${escapeAttr(p.custom_html || '')}</textarea>
+
+          <label class="admin-edit-label">متن توضیحات کارت (خلاصه روی کارت و متن کامل در جزئیات بیشتر - تا ۵۰۰ کاراکتر)</label>
+          <textarea id="html-${p.id}" rows="4" maxlength="500" placeholder="متن توضیحات کاربر و جزئیات بیشتر...">${escapeAttr(unifiedBody)}</textarea>
         </div>
 
         <div class="admin-actions">
@@ -1450,7 +1462,7 @@
     const existing = adminPostsCache.find(item => String(item.id) === String(id));
     const title = (document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title)) || existing?.title || '';
     const category = resolveAdminCategory(id);
-    const description = (document.getElementById(`desc-${id}`).value.trim().slice(0, LIMITS.description)) || existing?.description || '';
+    const unifiedText = (document.getElementById(`html-${id}`).value.trim().slice(0, LIMITS.description)) || existing?.description || '';
     const theme_color = document.getElementById(`color-${id}`).value || existing?.theme_color || '#e8c66a';
     const image_url = document.getElementById(`img-${id}`).value.trim();
     const contact_link = encodeContactPayload(
@@ -1459,18 +1471,17 @@
       document.getElementById(`phone-${id}`).value
     );
     const custom_css = document.getElementById(`css-${id}`).value.trim();
-    const custom_html = document.getElementById(`html-${id}`).value.slice(0, LIMITS.description);
 
     await db.from('posts').update({
       is_approved: approve,
       title,
       category,
-      description,
+      description: unifiedText,
       theme_color,
       image_url,
       contact_link,
       custom_css,
-      custom_html
+      custom_html: unifiedText
     }).eq('id', id);
 
     await loadAdminData();
