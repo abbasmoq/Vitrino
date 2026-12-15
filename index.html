@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vitrino | نمایش پیج کاری کاربران</title>
+  <title>Vitrino | پل ارتباطی تخصص‌ها و کسب‌وکارها</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -83,47 +83,42 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding: 18px 0 12px;
+      padding: 18px 0 14px;
       border-bottom: 1px solid rgba(232, 198, 106, 0.12);
     }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
     .brand-mini {
-      font-size: 0.95rem;
-      letter-spacing: 2.5px;
+      font-size: 1rem;
+      letter-spacing: 3px;
       text-transform: uppercase;
       color: var(--muted);
       font-weight: 800;
     }
     .brand-mini span { color: var(--accent); }
 
-    .idea-top-btn {
-      background: rgba(101, 214, 160, 0.1);
-      border: 1px solid rgba(101, 214, 160, 0.34);
-      color: #a7f3d0;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-    .idea-top-btn:hover {
-      background: rgba(101, 214, 160, 0.2);
-      border-color: var(--success);
-      transform: translateY(-1px);
-    }
-
     .nav-actions {
       display: flex;
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+      }
+      .brand-mini {
+        width: 100%;
+        text-align: center;
+        font-size: 1.05rem;
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .btn {
@@ -156,6 +151,16 @@
       opacity: 0.96;
       background: linear-gradient(135deg, #fae59c, #cca340);
       box-shadow: 0 10px 24px rgba(232, 198, 106, 0.32);
+    }
+
+    .btn-idea {
+      background: rgba(101, 214, 160, 0.1);
+      border-color: rgba(101, 214, 160, 0.34);
+      color: #a7f3d0;
+    }
+    .btn-idea:hover {
+      background: rgba(101, 214, 160, 0.2);
+      border-color: var(--success);
     }
 
     .btn-ghost-danger {
@@ -200,8 +205,8 @@
 
     .hero {
       text-align: center;
-      max-width: 100%;
-      margin: 26px auto 28px;
+      max-width: 680px;
+      margin: 26px auto 26px;
     }
 
     .symbol {
@@ -226,11 +231,20 @@
     }
 
     .hero h1 {
-      font-size: clamp(1.05rem, 4.2vw, 2.05rem);
+      font-size: clamp(1.18rem, 3.8vw, 1.85rem);
       font-weight: 800;
       color: var(--text);
-      white-space: nowrap;
+      line-height: 1.45;
+      margin-bottom: 8px;
       text-shadow: 0 3px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.75;
+      max-width: 560px;
+      margin: 0 auto;
     }
 
     .search-bar-wrap {
@@ -589,12 +603,10 @@
 
 <div class="container">
   <div class="topbar">
-    <div class="brand-group">
-      <div class="brand-mini">VITR<span>INO</span></div>
-      <button type="button" class="idea-top-btn" onclick="togglePanel('idea-panel')">💡 پیشنهادات</button>
-    </div>
+    <div class="brand-mini">VITR<span>INO</span></div>
     <div id="auth-buttons" class="nav-actions">
       <button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>
+      <button type="button" class="btn btn-sm btn-idea" onclick="togglePanel('idea-panel')">💡 پیشنهادات</button>
     </div>
   </div>
 
@@ -605,7 +617,8 @@
       <polygon points="150,92 104,172 196,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
     </svg>
     <div class="eyebrow">VITRINO SHOWCASE</div>
-    <h1>ویترین کارها و تخصص‌های کاربران</h1>
+    <h1>پل ارتباطی تخصص‌ها، کسب‌وکارها و فرصت‌های همکاری</h1>
+    <p class="hero-sub">تخصص، پیج کاری یا کسب‌وکار خود را معرفی کنید تا دیگران شما را پیدا کنند — یا همکار و متخصص مورد نظرتان را بیابید.</p>
   </div>
 
   <div class="search-bar-wrap">
@@ -623,7 +636,7 @@
       data-1p-ignore="true"
       data-bwignore="true"
       data-form-type="other"
-      placeholder="جستجوی عنوان، دسته‌بندی، تخصص یا کلمه کلیدی..."
+      placeholder="جستجوی تخصص، پیج کاری، کسب‌وکار یا همکاری..."
       oninput="applySearchFilter()"
     />
     <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" title="پاک کردن جستجو">✕</button>
@@ -678,16 +691,16 @@
 
   <div id="submit-panel" class="panel">
     <h2>
-      <span>معرفی کار یا پروژه جدید</span>
+      <span>معرفی تخصص، پیج کاری یا درخواست همکاری</span>
       <button class="btn btn-sm" onclick="togglePanel('submit-panel')">بستن</button>
     </h2>
     <div class="row">
       <div class="form-group">
         <div class="label-row">
-          <label for="post-title">عنوان کسب‌وکار یا تخصص</label>
+          <label for="post-title">عنوان تخصص، پیج کاری یا همکاری</label>
           <span class="char-counter" id="count-title">0 / 60</span>
         </div>
-        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="حداکثر ۶۰ کاراکتر" />
+        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="مثلاً: طراحی سایت، پیج فروشگاه یا استخدام تدوینگر" />
       </div>
       <div class="form-group">
         <div class="label-row"><label for="post-category">دسته‌بندی</label></div>
@@ -709,10 +722,10 @@
     </div>
     <div class="form-group">
       <div class="label-row">
-        <label for="post-desc">توضیحات درباره کار شما</label>
+        <label for="post-desc">توضیحات (مهارت‌ها، خدمات، پیج کاری یا شرایط همکاری)</label>
         <span class="char-counter" id="count-desc">0 / 500</span>
       </div>
-      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="حداکثر ۵۰۰ کاراکتر درباره خدمات یا تخصص شما..."></textarea>
+      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="حداکثر ۵۰۰ کاراکتر درباره تخصص، کسب‌وکار یا فردی که برای همکاری دنبالش هستید..."></textarea>
     </div>
     <div class="row-3">
       <div class="form-group">
@@ -720,7 +733,7 @@
           <label for="post-link">لینک (اختیاری)</label>
           <span class="char-counter" id="count-link">0 / 50</span>
         </div>
-        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — سایت یا شبکه اجتماعی (تا ۵۰ کاراکتر)" />
+        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — پیج کاری، سایت یا آیدی (تا ۵۰ کاراکتر)" />
       </div>
       <div class="form-group">
         <div class="label-row">
@@ -1035,8 +1048,10 @@
 
   function updateHeaderUI() {
     const container = document.getElementById('auth-buttons');
+    const ideaBtnHtml = `<button type="button" class="btn btn-sm btn-idea" onclick="togglePanel('idea-panel')">💡 پیشنهادات</button>`;
+
     if (!currentUser) {
-      container.innerHTML = `<button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>`;
+      container.innerHTML = `<button class="btn btn-sm btn-primary" onclick="togglePanel('auth-panel')">ورود / ثبت‌نام</button>${ideaBtnHtml}`;
       return;
     }
 
@@ -1044,7 +1059,8 @@
     const isAdmin = Boolean(currentProfile?.is_admin);
 
     let html = `<button class="user-chip ${isAdmin ? 'admin-chip' : ''}" onclick="handleNameClick()" title="${isAdmin ? 'باز کردن پنل مدیریت' : 'حساب کاربری'}">${isAdmin ? '✦ ' : ''}@${displayName}</button>`;
-    html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ ثبت کار جدید</button>`;
+    html += `<button class="btn btn-primary btn-sm" onclick="togglePanel('submit-panel')">+ معرفی تخصص یا کسب‌وکار</button>`;
+    html += ideaBtnHtml;
     html += `<button class="btn btn-sm btn-ghost-danger" onclick="logout()">خروج</button>`;
     container.innerHTML = html;
   }
@@ -1129,7 +1145,7 @@
       return;
     }
 
-    msg.textContent = 'پست شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
+    msg.textContent = 'معرفی شما ثبت شد و پس از تایید ادمین و آماده‌سازی گرافیک در سایت نمایش داده می‌شود.';
     document.getElementById('post-title').value = '';
     document.getElementById('post-custom-category').value = '';
     document.getElementById('post-desc').value = '';
