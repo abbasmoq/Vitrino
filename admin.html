@@ -620,6 +620,57 @@
     @media (max-width: 700px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     @media (max-width: 600px) { .bulk-row { grid-template-columns: auto 1fr; } .bulk-badge { grid-column: 2; justify-self: start; } }
+
+    /* Admin layout refresh */
+    .container { max-width: 1180px; padding: 0 22px; }
+    .topbar { padding: 20px 2px 16px; }
+    .hero { max-width: 760px; margin: 22px auto 18px; }
+    .symbol { width: 58px; height: 52px; margin-bottom: 8px; }
+    .hero h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: 4px; }
+    .hero-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+    .panel { max-width: 1120px; padding: clamp(18px, 3vw, 30px); border-radius: 24px; box-shadow: 0 24px 70px rgba(0,0,0,.34); }
+    #auth-panel { max-width: 640px; }
+    .panel > h2 { font-size: 1.28rem; margin-bottom: 18px; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; border: 0; padding: 0; margin-bottom: 20px; }
+    .admin-tabs .btn { min-height: 58px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .92rem; }
+    .admin-tabs .btn small { font-size: .7rem; font-weight: 500; opacity: .72; }
+    .admin-stats { gap: 12px; margin-bottom: 18px; }
+    .admin-stat { padding: 16px 10px; border-radius: 16px; }
+    #admin-search-wrap { max-width: 720px; margin: 0 auto 18px; }
+    #admin-search { min-height: 50px; border-radius: 999px; padding-inline: 20px; text-align: center; }
+    .admin-section { background: rgba(7,9,14,.42); border: 1px solid rgba(232,198,106,.16); border-radius: 20px; padding: clamp(16px,2.5vw,24px); }
+    .section-head { margin-bottom: 18px; }
+    .section-head h2 { margin-bottom: 4px !important; }
+    .section-head p { color: var(--muted); font-size: .88rem; }
+    .form-group { margin-bottom: 16px; }
+    label, .admin-edit-label { color: #d8d2c2; font-weight: 650; }
+    input, textarea, select { min-height: 46px; border-radius: 13px; padding: 11px 13px; }
+    textarea { line-height: 1.8; }
+    input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(232,198,106,.14); }
+    .row, .row-3 { gap: 16px; }
+    .admin-item { padding: 20px; border-radius: 18px; margin-bottom: 16px; }
+    .admin-item-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .admin-item-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .admin-item-logo { width: 52px; height: 52px; border-radius: 15px; object-fit: cover; border: 1px solid var(--border); background: rgba(255,255,255,.04); flex: 0 0 auto; }
+    .admin-actions { gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(232,198,106,.12); }
+    .bulk-check { background: rgba(255,255,255,.035); border: 1px solid rgba(232,198,106,.14); border-radius: 13px; padding: 11px 13px; }
+    .instagram-layout { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(280px,.65fr); gap: 22px; align-items: start; }
+    .instagram-preview { position: sticky; top: 18px; background: linear-gradient(160deg, rgba(232,198,106,.1), rgba(255,255,255,.025)); border: 1px solid rgba(232,198,106,.2); border-radius: 20px; padding: 20px; text-align: center; }
+    .instagram-preview img { width: 96px; height: 96px; border-radius: 28px; object-fit: cover; border: 2px solid rgba(232,198,106,.35); background: rgba(255,255,255,.05); }
+    .instagram-preview h3 { margin-top: 12px; font-size: 1.08rem; }
+    .instagram-preview p { color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+    .instagram-handle { direction: ltr; text-align: left; }
+    @media (max-width: 900px) {
+      .admin-tabs { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .instagram-layout { grid-template-columns: 1fr; }
+      .instagram-preview { position: static; }
+    }
+    @media (max-width: 560px) {
+      .container { padding: 0 12px; }
+      .admin-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .admin-item { padding: 15px; }
+      .admin-item-head { align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -670,20 +721,22 @@
       <span>مدیریت محتوا</span>
     </h2>
     <div class="admin-tabs">
-      <button id="tab-btn-posts" class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">همه پیج‌ها</button>
-      <button id="tab-btn-add" class="btn btn-sm" onclick="switchAdminTab('add')">افزودن تکی</button>
-      <button id="tab-btn-ideas" class="btn btn-sm" onclick="switchAdminTab('ideas')">پیشنهادهای قبلی</button>
-      <button id="tab-btn-users" class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
-      <button id="tab-btn-bulk" class="btn btn-sm" onclick="switchAdminTab('bulk')">ورود گروهی</button>
+      <button id="tab-btn-posts" class="btn btn-primary" onclick="switchAdminTab('posts')">همه پیج‌ها<small>ویرایش و حذف</small></button>
+      <button id="tab-btn-instagram" class="btn" onclick="switchAdminTab('instagram')">افزودن اینستاگرام<small>با لوگوی خودکار</small></button>
+      <button id="tab-btn-add" class="btn" onclick="switchAdminTab('add')">افزودن عمومی<small>هر لینک یا کسب‌وکار</small></button>
+      <button id="tab-btn-bulk" class="btn" onclick="switchAdminTab('bulk')">ورود گروهی<small>JSON و CSV</small></button>
+      <button id="tab-btn-ideas" class="btn" onclick="switchAdminTab('ideas')">پیشنهادهای قبلی<small>بررسی و حذف</small></button>
+      <button id="tab-btn-users" class="btn" onclick="switchAdminTab('users')">کاربران<small>دسترسی مدیر</small></button>
     </div>
     <div id="admin-stats" class="admin-stats"></div>
     <div class="form-group" id="admin-search-wrap">
       <input type="text" id="admin-search" placeholder="جست‌وجو در عنوان، دسته، لینک یا توضیح..." oninput="filterAdminPosts()" />
     </div>
-  <div id="admin-add" style="display:none;">
-    <h2>
-      <span>افزودن پیج یا کسب‌وکار</span>
-    </h2>
+  <div id="admin-add" class="admin-section" style="display:none;">
+    <div class="section-head">
+      <h2><span>افزودن عمومی</span></h2>
+      <p>برای Threads، سایت، تلگرام یا هر کسب‌وکاری که لینک دیگری دارد.</p>
+    </div>
     <div class="row">
       <div class="form-group">
         <div class="label-row">
@@ -767,10 +820,71 @@
     <p id="post-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
   </div>
 
+
+    <div id="admin-instagram" class="admin-section" style="display:none;">
+      <div class="section-head">
+        <h2><span>افزودن پیج اینستاگرام</span></h2>
+        <p>فقط آیدی پیج را وارد کن؛ لینک و لوگوی پروفایل به‌صورت خودکار ساخته می‌شود.</p>
+      </div>
+      <div class="instagram-layout">
+        <div>
+          <div class="row">
+            <div class="form-group">
+              <div class="label-row"><label for="ig-handle">آیدی یا لینک اینستاگرام</label></div>
+              <input type="text" id="ig-handle" class="instagram-handle" dir="ltr" placeholder="@page_name" oninput="updateInstagramPreview()" />
+            </div>
+            <div class="form-group">
+              <div class="label-row"><label for="ig-title">نام نمایشی پیج</label></div>
+              <input type="text" id="ig-title" maxlength="60" placeholder="مثلاً: کیک خانگی سارا" oninput="updateInstagramPreview()" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <div class="label-row"><label for="ig-category">دسته‌بندی</label></div>
+              <select id="ig-category" onchange="handleInstagramCategoryChange()"></select>
+            </div>
+            <div class="form-group">
+              <div class="label-row"><label for="ig-address">شهر یا آنلاین</label></div>
+              <input type="text" id="ig-address" maxlength="50" placeholder="مثلاً: تهران یا آنلاین" />
+            </div>
+          </div>
+          <div class="form-group" id="ig-custom-category-group" style="display:none;">
+            <div class="label-row"><label for="ig-custom-category">دسته دلخواه</label></div>
+            <input type="text" id="ig-custom-category" maxlength="20" placeholder="حداکثر ۲۰ کاراکتر" />
+          </div>
+          <div class="form-group">
+            <div class="label-row"><label for="ig-desc">توضیح کوتاه</label></div>
+            <textarea id="ig-desc" rows="4" maxlength="500" placeholder="محصول، خدمت یا آموزش پیج را کوتاه معرفی کن..."></textarea>
+          </div>
+          <div class="row">
+            <div class="form-group">
+              <div class="label-row"><label for="ig-phone">شماره تماس (اختیاری)</label></div>
+              <input type="text" id="ig-phone" maxlength="50" placeholder="فقط اگر عمومی است" />
+            </div>
+            <div class="form-group">
+              <div class="label-row"><label for="ig-color">رنگ تم کارت</label></div>
+              <input type="color" id="ig-color" value="#e8c66a" style="height:46px; padding:4px;" />
+            </div>
+          </div>
+          <label class="bulk-check">
+            <input type="checkbox" id="ig-publish" checked />
+            بلافاصله در سایت منتشر شود
+          </label>
+          <button class="btn btn-primary" onclick="submitInstagramPost()">افزودن پیج اینستاگرام</button>
+          <p id="ig-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
+        </div>
+        <aside class="instagram-preview" aria-live="polite">
+          <img id="ig-preview-logo" alt="پیش‌نمایش لوگوی اینستاگرام" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />
+          <h3 id="ig-preview-title">نام پیج</h3>
+          <p id="ig-preview-handle" dir="ltr">@page_name</p>
+          <p style="margin-top:10px;">لوگو از عکس پروفایل همین پیج گرفته می‌شود.</p>
+        </aside>
+      </div>
+    </div>
     <div id="admin-posts-list">در حال بارگذاری...</div>
     <div id="admin-ideas-list" style="display:none;">در حال بارگذاری...</div>
     <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
-    <div id="admin-bulk-import" style="display:none;">
+    <div id="admin-bulk-import" class="admin-section" style="display:none;">
       <p class="bulk-help">
         فایل JSON یا CSV آگهی‌ها را انتخاب کنید یا محتوای آن را بچسبانید. قبل از ثبت، پیش‌نمایش و موارد تکراری یا دارای خطا نمایش داده می‌شوند و فقط ردیف‌های انتخاب‌شده وارد سایت می‌شوند.
         ستون‌های قابل قبول: title، category یا category_suggested، description، link، address، phone، theme_color و image_url. اگر image_url خالی باشد، لوگو از لینک Threads یا Instagram گرفته می‌شود.
@@ -1316,16 +1430,19 @@
   function switchAdminTab(tab) {
     document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
     document.getElementById('admin-add').style.display = tab === 'add' ? 'block' : 'none';
+    document.getElementById('admin-instagram').style.display = tab === 'instagram' ? 'block' : 'none';
     document.getElementById('admin-ideas-list').style.display = tab === 'ideas' ? 'block' : 'none';
     document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
     document.getElementById('admin-bulk-import').style.display = tab === 'bulk' ? 'block' : 'none';
     document.getElementById('admin-search-wrap').style.display = tab === 'posts' ? 'block' : 'none';
     document.getElementById('tab-btn-posts').classList.toggle('btn-primary', tab === 'posts');
     document.getElementById('tab-btn-add').classList.toggle('btn-primary', tab === 'add');
+    document.getElementById('tab-btn-instagram').classList.toggle('btn-primary', tab === 'instagram');
     document.getElementById('tab-btn-ideas').classList.toggle('btn-primary', tab === 'ideas');
     document.getElementById('tab-btn-users').classList.toggle('btn-primary', tab === 'users');
     document.getElementById('tab-btn-bulk').classList.toggle('btn-primary', tab === 'bulk');
     if (tab === 'add') { handleCategoryChange(); updateFormCounters(); }
+    if (tab === 'instagram') { handleInstagramCategoryChange(); updateInstagramPreview(); }
   }
 
   function copyPostBrief(id) {
@@ -1447,8 +1564,11 @@
 
       return `
       <div class="admin-item">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <b>${escapeAttr(p.title)}</b>
+        <div class="admin-item-head">
+          <div class="admin-item-title">
+            ${getPostLogoUrl(p) ? `<img class="admin-item-logo" src="${escapeAttr(getPostLogoUrl(p))}" alt="لوگوی ${escapeAttr(p.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ''}
+            <b>${escapeAttr(p.title)}</b>
+          </div>
           <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
         </div>
         <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
@@ -1801,6 +1921,103 @@
     summary.textContent += ` ${selected.length} مورد با موفقیت ثبت شد.`;
   }
 
+
+  function normalizeInstagramHandle(value) {
+    const text = String(value || '').trim();
+    const fromUrl = text.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+    if (!fromUrl && !/^@?[A-Za-z0-9._]+$/.test(text)) return '';
+    const handle = (fromUrl ? fromUrl[1] : text.replace(/^@/, '')).trim();
+    return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : '';
+  }
+
+  function handleInstagramCategoryChange() {
+    const select = document.getElementById('ig-category');
+    const group = document.getElementById('ig-custom-category-group');
+    if (!select || !group) return;
+    group.style.display = select.value === 'سایر' ? 'block' : 'none';
+  }
+
+  function updateInstagramPreview() {
+    const handle = normalizeInstagramHandle(document.getElementById('ig-handle').value);
+    const title = document.getElementById('ig-title').value.trim();
+    const logo = document.getElementById('ig-preview-logo');
+    document.getElementById('ig-preview-title').textContent = title || 'نام پیج';
+    document.getElementById('ig-preview-handle').textContent = handle ? `@${handle}` : '@page_name';
+    if (handle) {
+      logo.style.visibility = 'visible';
+      logo.src = `https://unavatar.io/instagram/${encodeURIComponent(handle)}`;
+    } else {
+      logo.removeAttribute('src');
+      logo.style.visibility = 'hidden';
+    }
+  }
+
+  async function submitInstagramPost() {
+    const handle = normalizeInstagramHandle(document.getElementById('ig-handle').value);
+    const title = document.getElementById('ig-title').value.trim().slice(0, LIMITS.title);
+    const selectedCategory = document.getElementById('ig-category').value;
+    const customCategory = document.getElementById('ig-custom-category').value.trim().slice(0, LIMITS.customCategory);
+    const category = selectedCategory === 'سایر' && customCategory ? customCategory : selectedCategory;
+    const description = document.getElementById('ig-desc').value.trim().slice(0, LIMITS.description);
+    const address = document.getElementById('ig-address').value.trim().slice(0, LIMITS.address);
+    const phone = document.getElementById('ig-phone').value.trim().slice(0, LIMITS.phone);
+    const theme_color = document.getElementById('ig-color').value || '#e8c66a';
+    const is_approved = document.getElementById('ig-publish').checked;
+    const msg = document.getElementById('ig-msg');
+
+    if (!currentUser || !currentProfile?.is_admin) {
+      msg.style.color = '#fca5a5';
+      msg.textContent = 'فقط مدیر سایت می‌تواند پیج اضافه کند.';
+      return;
+    }
+    if (!handle || !title || !description) {
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'آیدی اینستاگرام، نام پیج و توضیح کوتاه لازم است.';
+      return;
+    }
+
+    const link = `https://www.instagram.com/${handle}/`;
+    const duplicate = adminPostsCache.some(post => {
+      const existing = decodeContactPayload(post.contact_link).link.toLowerCase();
+      return existing.includes(`instagram.com/${handle.toLowerCase()}`);
+    });
+    if (duplicate) {
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'این پیج اینستاگرام قبلاً در سایت ثبت شده است.';
+      return;
+    }
+
+    msg.style.color = 'var(--muted)';
+    msg.textContent = 'در حال افزودن پیج...';
+    const { error } = await db.from('posts').insert({
+      user_id: currentUser.id,
+      username: currentProfile?.username || currentUser.email.split('@')[0],
+      title,
+      category,
+      description,
+      custom_html: description,
+      contact_link: encodeContactPayload(link, address, phone),
+      theme_color,
+      image_url: '',
+      is_approved
+    });
+
+    if (error) {
+      msg.style.color = '#fca5a5';
+      msg.textContent = 'افزودن پیج انجام نشد: ' + error.message;
+      return;
+    }
+
+    msg.style.color = 'var(--success)';
+    msg.textContent = is_approved ? 'پیج اینستاگرام اضافه و منتشر شد.' : 'پیج اینستاگرام اضافه شد و در انتظار انتشار است.';
+    ['ig-handle','ig-title','ig-custom-category','ig-desc','ig-address','ig-phone'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    updateInstagramPreview();
+    await loadAdminData();
+    switchAdminTab('posts');
+  }
+
   async function toggleUserAdmin(userId, isAdmin) {
     if (String(userId) === String(currentUser.id) && isAdmin) {
       alert('نمی‌توانید دسترسی مدیریت حساب خودتان را حذف کنید.');
@@ -1834,7 +2051,9 @@
     particleBox.appendChild(particle);
   }
 
+  document.getElementById('ig-category').innerHTML = document.getElementById('post-category').innerHTML;
   updateFormCounters();
+  updateInstagramPreview();
   checkSession();
 </script>
 </body>
