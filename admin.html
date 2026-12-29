@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت Vitrino</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card: rgba(14, 18, 25, 0.86);
+      --card-hover: rgba(20, 27, 39, 0.96);
+      --border: rgba(232, 198, 106, 0.22);
+      --text: #f2eee3;
+      --muted: #aaa79e;
+      --accent: #e8c66a;
+      --danger: #ef4444;
+      --success: #65d6a0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, #34475a 0, transparent 40%),
+        radial-gradient(circle at 90% 35%, #243d34 0, transparent 34%),
+        linear-gradient(160deg, #11151d, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      line-height: 1.75;
+      padding-bottom: 90px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: rise linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(105vh) scale(0.4);
+        opacity: 0;
+      }
+      20% { opacity: 0.75; }
+      100% {
+        transform: translateY(-15vh) translateX(35px) scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 18px 0 14px;
+      border-bottom: 1px solid rgba(232, 198, 106, 0.12);
+    }
+
+    .brand-mini {
+      font-size: 1rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .brand-mini span { color: var(--accent); }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+      }
+      .brand-mini {
+        width: 100%;
+        text-align: center;
+        font-size: 1.05rem;
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    .btn {
+      background: rgba(20, 27, 39, 0.78);
+      color: var(--text);
+      border: 1px solid rgba(232, 198, 106, 0.25);
+      padding: 8px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      background: rgba(30, 40, 58, 0.92);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5dc88, #c29938);
+      border-color: rgba(245, 220, 136, 0.5);
+      color: #141109;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(232, 198, 106, 0.2);
+    }
+    .btn-primary:hover {
+      opacity: 0.96;
+      background: linear-gradient(135deg, #fae59c, #cca340);
+      box-shadow: 0 10px 24px rgba(232, 198, 106, 0.32);
+    }
+
+    .btn-idea {
+      background: rgba(101, 214, 160, 0.1);
+      border-color: rgba(101, 214, 160, 0.34);
+      color: #a7f3d0;
+    }
+    .btn-idea:hover {
+      background: rgba(101, 214, 160, 0.2);
+      border-color: var(--success);
+    }
+
+    .btn-ghost-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+    }
+    .btn-ghost-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+    }
+
+    .btn-danger { background: rgba(239,68,68,0.16); border-color: var(--danger); color: #fca5a5; }
+    .btn-success { background: rgba(101,214,160,0.16); border-color: var(--success); color: #65d6a0; }
+    .btn-sm { padding: 6px 13px; font-size: 0.8rem; border-radius: 11px; }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(232, 198, 106, 0.16), rgba(232, 198, 106, 0.06));
+      border: 1px solid rgba(232, 198, 106, 0.38);
+      color: #f8e6a3;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .user-chip:hover {
+      background: rgba(232, 198, 106, 0.24);
+      transform: translateY(-1px);
+    }
+    .user-chip.admin-chip {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.12));
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde047;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.16);
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 26px auto 26px;
+    }
+
+    .symbol {
+      width: 84px;
+      height: 76px;
+      margin: 0 auto 12px;
+      display: block;
+      filter: drop-shadow(0 0 20px rgba(232, 198, 106, 0.45));
+      animation: floating 4s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .eyebrow {
+      color: var(--success);
+      letter-spacing: 3.5px;
+      font-size: 0.72rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.12rem, 3.6vw, 1.82rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: clamp(0.76rem, 2.55vw, 0.92rem);
+      line-height: 1.65;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .search-bar-wrap {
+      max-width: 520px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(14, 18, 25, 0.78);
+      border: 1px solid rgba(232, 198, 106, 0.22);
+      color: var(--text);
+      padding: 11px 40px 11px 36px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(14px);
+      cursor: text;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: rgba(18, 24, 34, 0.94);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232, 198, 106, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 0.92rem;
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-block;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .feed { grid-template-columns: 1fr; }
+    }
+
+    .post-card {
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent), transparent 68%),
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 6%, var(--card)), var(--card) 55%);
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 28%, rgba(255, 255, 255, 0.08));
+      border-radius: 22px;
+      padding: 26px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 color-mix(in srgb, var(--card-accent, var(--accent)) 18%, transparent);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+      position: relative;
+    }
+
+    .post-card:hover {
+      transform: translateY(-4px);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 9%, var(--card-hover)), var(--card-hover) 55%);
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 26px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent);
+    }
+
+    .post-card.expanded {
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55), 0 0 30px color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+    }
+
+    .post-icon-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent), rgba(255, 255, 255, 0.02));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 38%, transparent);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--card-accent, var(--accent)) 22%, transparent), inset 0 0 14px rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      color: var(--card-accent, var(--accent));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .post-card:hover .post-icon-wrap {
+      transform: scale(1.05);
+    }
+
+    .post-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-category-kicker {
+      font-size: 0.74rem;
+      letter-spacing: 1px;
+      color: var(--card-accent, var(--accent));
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .post-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .post-divider {
+      width: 78px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card-accent, var(--accent)) 55%, transparent), transparent);
+      margin: 0 auto 14px;
+    }
+
+    .post-desc {
+      color: #d6d3c9;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      min-height: 3.1em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .expand-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 8%, rgba(255, 255, 255, 0.03));
+      color: var(--card-accent, var(--accent));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+
+    .expand-btn:hover {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, transparent);
+      border-color: var(--card-accent, var(--accent));
+      transform: translateY(-1px);
+    }
+
+    .details-drawer {
+      display: none;
+      text-align: right;
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--card-accent, var(--accent)) 8%, rgba(7, 9, 14, 0.72)), rgba(7, 9, 14, 0.65));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .details-drawer.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-heading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--card-accent, var(--accent));
+      margin-bottom: 8px;
+    }
+
+    .details-body {
+      font-size: 0.88rem;
+      color: #e4e0d5;
+      white-space: pre-line;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .details-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .spec-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .spec-value {
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .spec-link {
+      color: var(--card-accent, var(--accent));
+      text-decoration: none;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .spec-link:hover {
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 14%, rgba(255, 255, 255, 0.04));
+      color: var(--card-accent, var(--accent));
+      border: 1px solid color-mix(in srgb, var(--card-accent, var(--accent)) 35%, transparent);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 24%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .feed-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin: 0 auto 36px;
+      max-width: 780px;
+      backdrop-filter: blur(18px);
+      display: none;
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .form-group { margin-bottom: 14px; }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0; }
+    .char-counter {
+      font-size: 0.74rem;
+      color: var(--muted);
+      direction: ltr;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: rgba(7, 9, 14, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .row-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+
+    .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .admin-item { background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 14px; border-radius: 14px; margin-bottom: 12px; }
+    .admin-edit-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: block; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .preview-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none; }
+    .preview-box.active { display: block; }
+    .status-pending { color: #fbbf24; font-size: 0.8rem; }
+    .status-ok { color: var(--success); font-size: 0.8rem; }
+    .bulk-help { color: var(--muted); font-size: 0.84rem; line-height: 1.9; margin-bottom: 14px; }
+    .bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .bulk-check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.9rem; margin: 10px 0; }
+    .bulk-check input { width: auto; }
+    .bulk-summary { margin: 12px 0; color: var(--muted); font-size: 0.9rem; line-height: 1.9; }
+    .bulk-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 8px; }
+    .bulk-row input { width: auto; margin-top: 4px; }
+    .bulk-row-title { font-weight: 700; margin-bottom: 4px; }
+    .bulk-row-meta { color: var(--muted); font-size: 0.82rem; line-height: 1.8; overflow-wrap: anywhere; }
+    .bulk-badge { font-size: 0.76rem; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+    .bulk-badge-new { color: var(--success); }
+    .bulk-badge-duplicate { color: #fbbf24; }
+    .bulk-badge-error { color: #fca5a5; }
+    .post-logo-fallback { font-size: 1.7rem; font-weight: 800; color: var(--card-accent, var(--accent)); }
+    .admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .admin-stat { background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .admin-stat b { display: block; font-size: 1.35rem; color: var(--accent); }
+    .admin-stat span { color: var(--muted); font-size: 0.8rem; }
+    @media (max-width: 700px) { .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    @media (max-width: 600px) { .bulk-row { grid-template-columns: auto 1fr; } .bulk-badge { grid-column: 2; justify-self: start; } }
+  </style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div class="container">
+  <div class="topbar">
+    <div class="brand-mini">VITR<span>INO</span></div>
+    <div id="auth-buttons" class="nav-actions">
+      <a class="btn btn-sm" href="./">مشاهده سایت</a>
+    </div>
+  </div>
+
+  <div class="hero">
+    <svg class="symbol" viewBox="0 0 200 180" aria-label="نشان ویترینو">
+      <polygon points="100,5 52,88 148,88" fill="none" stroke="#e8c66a" stroke-width="8"/>
+      <polygon points="50,92 4,172 96,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
+      <polygon points="150,92 104,172 196,172" fill="none" stroke="#e8c66a" stroke-width="8"/>
+    </svg>
+    <div class="eyebrow">VITRINO ADMIN</div>
+    <h1>پنل مدیریت ویترینو</h1>
+    <p class="hero-sub">افزودن، ویرایش، انتشار و حذف پیج‌ها و کسب‌وکارهای کوچک از یکجا.</p>
+  </div>
+
+  <div id="auth-panel" class="panel active">
+    <h2>
+      <span>ورود مدیر</span>
+    </h2>
+    <div class="row">
+      <div class="form-group">
+        <div class="label-row"><label>نام کاربری (انگلیسی)</label></div>
+        <input type="text" id="auth-username" placeholder="مثلاً: ali_dev" />
+      </div>
+      <div class="form-group">
+        <div class="label-row"><label>رمز عبور (حداقل ۶ کاراکتر)</label></div>
+        <input type="password" id="auth-password" placeholder="******" />
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-primary" onclick="handleAuth()">ورود مدیر</button>
+    </div>
+    <p id="auth-msg" style="margin-top:10px; font-size:0.85rem; color:#fbbf24;"></p>
+  </div>
+
+  <div id="admin-panel" class="panel">
+    <h2>
+      <span>مدیریت محتوا</span>
+    </h2>
+    <div class="admin-tabs">
+      <button id="tab-btn-posts" class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">همه پیج‌ها</button>
+      <button id="tab-btn-add" class="btn btn-sm" onclick="switchAdminTab('add')">افزودن تکی</button>
+      <button id="tab-btn-ideas" class="btn btn-sm" onclick="switchAdminTab('ideas')">پیشنهادهای قبلی</button>
+      <button id="tab-btn-users" class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
+      <button id="tab-btn-bulk" class="btn btn-sm" onclick="switchAdminTab('bulk')">ورود گروهی</button>
+    </div>
+    <div id="admin-stats" class="admin-stats"></div>
+    <div class="form-group" id="admin-search-wrap">
+      <input type="text" id="admin-search" placeholder="جست‌وجو در عنوان، دسته، لینک یا توضیح..." oninput="filterAdminPosts()" />
+    </div>
+  <div id="admin-add" style="display:none;">
+    <h2>
+      <span>افزودن پیج یا کسب‌وکار</span>
+    </h2>
+    <div class="row">
+      <div class="form-group">
+        <div class="label-row">
+          <label for="post-title">نام پیج یا کسب‌وکار</label>
+          <span class="char-counter" id="count-title">0 / 60</span>
+        </div>
+        <input type="text" id="post-title" maxlength="60" oninput="updateFormCounters()" placeholder="نام پیج یا کسب‌وکار" />
+      </div>
+      <div class="form-group">
+        <div class="label-row"><label for="post-category">دسته‌بندی</label></div>
+        <select id="post-category" onchange="handleCategoryChange()">
+          <option value="بافتنی و قلاب‌بافی">بافتنی و قلاب‌بافی</option>
+          <option value="کیک و شیرینی خانگی">کیک و شیرینی خانگی</option>
+          <option value="آموزش هوش مصنوعی">آموزش هوش مصنوعی</option>
+          <option value="آموزش زبان">آموزش زبان</option>
+          <option value="رزین و دست‌سازه">رزین و دست‌سازه</option>
+          <option value="دوخت و دست‌سازه">دوخت و دست‌سازه</option>
+          <option value="شمع و گیفت">شمع و گیفت</option>
+          <option value="گل و گیاه">گل و گیاه</option>
+          <option value="خیاطی و پوشاک">خیاطی و پوشاک</option>
+          <option value="برنامه‌نویسی و وب">برنامه‌نویسی و وب</option>
+          <option value="طراحی و گرافیک">طراحی و گرافیک</option>
+          <option value="تولید محتوا و ترجمه">تولید محتوا و ترجمه</option>
+          <option value="فروشگاه و خدمات">فروشگاه و خدمات</option>
+          <option value="سایر">سایر</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="custom-category-group" style="display:none;">
+      <div class="label-row">
+        <label for="post-custom-category">دسته دلخواه (اختیاری)</label>
+        <span class="char-counter" id="count-custom-cat">0 / 20</span>
+      </div>
+      <input type="text" id="post-custom-category" maxlength="20" oninput="updateFormCounters()" placeholder="مثلاً: تعمیرات موبایل، عکاسی... (حداکثر ۲۰ کاراکتر)" />
+    </div>
+    <div class="form-group">
+      <div class="label-row">
+        <label for="post-desc">توضیحات پیج یا کسب‌وکار</label>
+        <span class="char-counter" id="count-desc">0 / 500</span>
+      </div>
+      <textarea id="post-desc" rows="4" maxlength="500" oninput="updateFormCounters()" placeholder="توضیح کوتاه و روشن درباره محصول، خدمت یا آموزش این پیج..."></textarea>
+    </div>
+    <div class="row-3">
+      <div class="form-group">
+        <div class="label-row">
+          <label for="post-link">لینک (اختیاری)</label>
+          <span class="char-counter" id="count-link">0 / 50</span>
+        </div>
+        <input type="text" id="post-link" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — پیج کاری، سایت یا آیدی (تا ۵۰ کاراکتر)" />
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label for="post-address">آدرس (اختیاری)</label>
+          <span class="char-counter" id="count-address">0 / 50</span>
+        </div>
+        <input type="text" id="post-address" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — مخصوص کارهای حضوری (تا ۵۰ کاراکتر)" />
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label for="post-phone">شماره تماس (اختیاری)</label>
+          <span class="char-counter" id="count-phone">0 / 50</span>
+        </div>
+        <input type="text" id="post-phone" maxlength="50" oninput="updateFormCounters()" placeholder="اختیاری — شماره تماس یا پشتیبانی (تا ۵۰ کاراکتر)" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group">
+        <div class="label-row"><label for="post-image">لینک لوگو (اختیاری)</label></div>
+        <input type="text" id="post-image" placeholder="اگر خالی باشد، لوگو از لینک Threads یا Instagram گرفته می‌شود" />
+      </div>
+      <div class="form-group">
+        <div class="label-row"><label for="post-color">رنگ تم کارت</label></div>
+        <input type="color" id="post-color" value="#e8c66a" style="height:42px; padding:4px;" />
+      </div>
+    </div>
+    <label class="bulk-check">
+      <input type="checkbox" id="post-publish" checked />
+      بلافاصله در سایت منتشر شود
+    </label>
+    <button class="btn btn-primary" onclick="submitPost()">افزودن به سایت</button>
+    <p id="post-msg" style="margin-top:10px; font-size:0.85rem; color:var(--success);"></p>
+  </div>
+
+    <div id="admin-posts-list">در حال بارگذاری...</div>
+    <div id="admin-ideas-list" style="display:none;">در حال بارگذاری...</div>
+    <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
+    <div id="admin-bulk-import" style="display:none;">
+      <p class="bulk-help">
+        فایل JSON یا CSV آگهی‌ها را انتخاب کنید یا محتوای آن را بچسبانید. قبل از ثبت، پیش‌نمایش و موارد تکراری یا دارای خطا نمایش داده می‌شوند و فقط ردیف‌های انتخاب‌شده وارد سایت می‌شوند.
+        ستون‌های قابل قبول: title، category یا category_suggested، description، link، address، phone، theme_color و image_url. اگر image_url خالی باشد، لوگو از لینک Threads یا Instagram گرفته می‌شود.
+      </p>
+      <div class="form-group">
+        <div class="label-row"><label for="bulk-file">فایل JSON یا CSV</label></div>
+        <input type="file" id="bulk-file" accept=".json,.csv,application/json,text/csv" onchange="handleBulkFile(event)" />
+      </div>
+      <div class="form-group">
+        <div class="label-row"><label for="bulk-text">یا چسباندن مستقیم داده</label></div>
+        <textarea id="bulk-text" rows="8" dir="ltr" placeholder='[{"title":"...","category":"...","description":"...","link":"https://..."}]'></textarea>
+      </div>
+      <label class="bulk-check">
+        <input type="checkbox" id="bulk-publish" checked />
+        موارد واردشده بلافاصله منتشر شوند
+      </label>
+      <div class="bulk-actions">
+        <button type="button" class="btn btn-primary" onclick="previewBulkImport()">بررسی و پیش‌نمایش</button>
+        <button type="button" class="btn btn-success" id="bulk-import-btn" onclick="runBulkImport()" disabled>ثبت موارد انتخاب‌شده</button>
+        <button type="button" class="btn" onclick="clearBulkImport()">پاک‌کردن</button>
+      </div>
+      <div id="bulk-summary" class="bulk-summary"></div>
+      <div id="bulk-preview"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://mdqfhjwhsjmhkquusppx.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_rHmnmuc59AtF-E20HDKOAg_g89fMA2N';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const IDEA_MARKER = '__IDEA__';
+
+  const LIMITS = {
+    title: 60,
+    customCategory: 20,
+    description: 500,
+    idea: 500,
+    cardTeaser: 92,
+    link: 50,
+    address: 50,
+    phone: 50
+  };
+
+  const PRESET_CATEGORIES = [
+    'بافتنی و قلاب‌بافی',
+    'کیک و شیرینی خانگی',
+    'آموزش هوش مصنوعی',
+    'آموزش زبان',
+    'رزین و دست‌سازه',
+    'دوخت و دست‌سازه',
+    'شمع و گیفت',
+    'گل و گیاه',
+    'خیاطی و پوشاک',
+    'برنامه‌نویسی و وب',
+    'طراحی و گرافیک',
+    'تولید محتوا و ترجمه',
+    'فروشگاه و خدمات'
+  ];
+
+  let currentUser = null;
+  let currentProfile = null;
+  let allVisiblePosts = [];
+  let adminPostsCache = [];
+  let adminIdeasCache = [];
+  let bulkImportRows = [];
+
+  const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
+  const isIdeaRecord = (post) => String(post?.category || '').trim() === IDEA_MARKER;
+
+  function shuffleArray(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function makeShortTeaser(text, maxLen = LIMITS.cardTeaser) {
+    const singleLine = String(text || '').replace(/\s+/g, ' ').trim();
+    if (singleLine.length <= maxLen) return singleLine;
+    return singleLine.slice(0, maxLen).trimEnd() + '...';
+  }
+
+  function handleCategoryChange() {
+    const select = document.getElementById('post-category');
+    const group = document.getElementById('custom-category-group');
+    if (!select || !group) return;
+    group.style.display = select.value === 'سایر' ? 'block' : 'none';
+    updateFormCounters();
+  }
+
+  function handleAdminCategoryChange(id) {
+    const select = document.getElementById(`cat-select-${id}`);
+    const customWrap = document.getElementById(`cat-custom-wrap-${id}`);
+    if (!select || !customWrap) return;
+    customWrap.style.display = select.value === 'سایر' ? 'block' : 'none';
+  }
+
+  function resolveAdminCategory(id) {
+    const select = document.getElementById(`cat-select-${id}`);
+    const customInput = document.getElementById(`cat-custom-${id}`);
+    const selected = select ? select.value : 'سایر';
+    const customVal = customInput ? customInput.value.trim().slice(0, LIMITS.customCategory) : '';
+    if (selected === 'سایر') {
+      return customVal || 'سایر';
+    }
+    return selected;
+  }
+
+  function updateFormCounters() {
+    const pairs = [
+      ['post-title', 'count-title', LIMITS.title],
+      ['post-custom-category', 'count-custom-cat', LIMITS.customCategory],
+      ['post-desc', 'count-desc', LIMITS.description],
+      ['post-link', 'count-link', LIMITS.link],
+      ['post-address', 'count-address', LIMITS.address],
+      ['post-phone', 'count-phone', LIMITS.phone],
+      ['idea-text', 'count-idea', LIMITS.idea]
+    ];
+    for (const [inputId, counterId, max] of pairs) {
+      const el = document.getElementById(inputId);
+      const cnt = document.getElementById(counterId);
+      if (el && cnt) {
+        const len = el.value.length;
+        cnt.textContent = `${len} / ${max}`;
+        cnt.style.color = len >= max ? '#fbbf24' : 'var(--muted)';
+      }
+    }
+  }
+
+  function encodeContactPayload(link, address, phone) {
+    const cleanLink = String(link || '').trim().slice(0, LIMITS.link);
+    const cleanAddress = String(address || '').trim().slice(0, LIMITS.address);
+    const cleanPhone = String(phone || '').trim().slice(0, LIMITS.phone);
+    if (!cleanLink && !cleanAddress && !cleanPhone) {
+      return '';
+    }
+    if (!cleanAddress && !cleanPhone) {
+      return cleanLink;
+    }
+    return JSON.stringify({
+      link: cleanLink,
+      address: cleanAddress,
+      phone: cleanPhone
+    });
+  }
+
+  function decodeContactPayload(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return { link: '', address: '', phone: '' };
+    if (text.startsWith('{')) {
+      try {
+        const obj = JSON.parse(text);
+        if (obj && typeof obj === 'object') {
+          return {
+            link: String(obj.link || '').trim().slice(0, LIMITS.link),
+            address: String(obj.address || '').trim().slice(0, LIMITS.address),
+            phone: String(obj.phone || '').trim().slice(0, LIMITS.phone)
+          };
+        }
+      } catch (_) {}
+    }
+    return { link: text.slice(0, LIMITS.link), address: '', phone: '' };
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function isClickableUrl(value) {
+    const v = String(value || '').trim();
+    if (!v) return false;
+    return /^(https?:\/\/|t\.me\/|telegram\.me\/|instagram\.com\/|wa\.me\/|www\.)/i.test(v);
+  }
+
+  function normalizeHref(value) {
+    const v = String(value || '').trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    return `https://${v}`;
+  }
+
+  function copyValue(btn, text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const done = () => {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = 'کپی شد ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(done).catch(() => {
+        fallbackCopy(clean);
+        done();
+      });
+    } else {
+      fallbackCopy(clean);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+
+  function togglePanel(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  async function handleAuth() {
+    const rawUsername = document.getElementById('auth-username').value.trim().toLowerCase();
+    const password = document.getElementById('auth-password').value;
+    const msg = document.getElementById('auth-msg');
+    if (!/^[a-z0-9_]{3,20}$/.test(rawUsername) || password.length < 6) {
+      msg.textContent = 'نام کاربری یا رمز عبور معتبر نیست.';
+      return;
+    }
+    msg.textContent = 'لطفاً صبر کنید...';
+    const { error } = await db.auth.signInWithPassword({ email: toInternalEmail(rawUsername), password });
+    if (error) {
+      msg.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+      return;
+    }
+    msg.textContent = '';
+    await checkSession();
+  }
+
+  async function logout() {
+    await db.auth.signOut();
+    currentUser = null;
+    currentProfile = null;
+    updateHeaderUI();
+    document.getElementById('admin-panel').classList.remove('active');
+    document.getElementById('auth-panel').classList.add('active');
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+      currentUser = null;
+      currentProfile = null;
+      updateHeaderUI();
+      document.getElementById('admin-panel').classList.remove('active');
+      document.getElementById('auth-panel').classList.add('active');
+      return;
+    }
+    currentUser = session.user;
+    const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+    currentProfile = data;
+    if (!currentProfile?.is_admin) {
+      await db.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      updateHeaderUI();
+      document.getElementById('admin-panel').classList.remove('active');
+      document.getElementById('auth-panel').classList.add('active');
+      document.getElementById('auth-msg').textContent = 'این حساب دسترسی مدیریت ندارد.';
+      return;
+    }
+    updateHeaderUI();
+    document.getElementById('auth-panel').classList.remove('active');
+    document.getElementById('admin-panel').classList.add('active');
+    handleCategoryChange();
+    updateFormCounters();
+    await loadAdminData();
+  }
+
+  function updateHeaderUI() {
+    const container = document.getElementById('auth-buttons');
+    container.innerHTML = currentProfile?.is_admin
+      ? '<a class="btn btn-sm" href="./">مشاهده سایت</a><button class="btn btn-sm btn-ghost-danger" onclick="logout()">خروج مدیر</button>'
+      : '<a class="btn btn-sm" href="./">مشاهده سایت</a>';
+  }
+
+  async function submitPost() {
+    const title = document.getElementById('post-title').value.trim().slice(0, LIMITS.title);
+    const selectedCategory = document.getElementById('post-category').value;
+    const customCategory = document.getElementById('post-custom-category').value.trim().slice(0, LIMITS.customCategory);
+    const category = selectedCategory === 'سایر' && customCategory ? customCategory : selectedCategory;
+
+    const description = document.getElementById('post-desc').value.trim().slice(0, LIMITS.description);
+    const linkVal = document.getElementById('post-link').value.trim().slice(0, LIMITS.link);
+    const addressVal = document.getElementById('post-address').value.trim().slice(0, LIMITS.address);
+    const phoneVal = document.getElementById('post-phone').value.trim().slice(0, LIMITS.phone);
+    const theme_color = document.getElementById('post-color').value;
+    const msg = document.getElementById('post-msg');
+    const authorName = currentProfile?.username || currentUser.email.split('@')[0];
+    const image_url = document.getElementById('post-image').value.trim();
+    const is_approved = document.getElementById('post-publish').checked;
+
+    if (!title || !description) { msg.textContent = 'عنوان و توضیحات الزامی است.'; return; }
+
+    const contact_link = encodeContactPayload(linkVal, addressVal, phoneVal);
+
+    const { error } = await db.from('posts').insert({
+      user_id: currentUser.id,
+      username: authorName,
+      title, category, description, custom_html: description, contact_link, theme_color, image_url, is_approved
+    });
+
+    if (error) {
+      if (error.message && error.message.includes('MAX_POSTS_REACHED')) {
+        msg.textContent = 'شما به سقف مجاز ۳ درخواست رسیده‌اید و امکان ثبت درخواست جدید ندارید.';
+      } else {
+        msg.textContent = 'خطا در ارسال: ' + error.message;
+      }
+      return;
+    }
+
+    msg.textContent = is_approved ? 'پیج اضافه و در سایت منتشر شد.' : 'پیج اضافه شد و در انتظار انتشار است.';
+    document.getElementById('post-title').value = '';
+    document.getElementById('post-custom-category').value = '';
+    document.getElementById('post-desc').value = '';
+    document.getElementById('post-link').value = '';
+    document.getElementById('post-address').value = '';
+    document.getElementById('post-phone').value = '';
+    document.getElementById('post-image').value = '';
+    updateFormCounters();
+    await loadAdminData();
+    switchAdminTab('posts');
+  }
+
+  function buildAutoLogoSvg(post) {
+    const text = `${post.category || ''} ${post.title || ''} ${post.description || ''}`.toLowerCase();
+
+    if (/گیم|بازی|تک|فناوری|خبر|اخبار|game|gaming|tech|news|کنسول/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="10" width="26" height="16" rx="7" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M12 15v6M9 18h6"/>
+          <circle cx="23.5" cy="16.5" r="1.3" fill="currentColor"/>
+          <circle cx="26.5" cy="19.5" r="1.3" fill="currentColor"/>
+          <path d="M18 5v3M14 6.5l1.5 1.5M22 6.5L20.5 8"/>
+        </svg>`;
+    }
+
+    if (/برنامه|وب|کد|سایت|اپ|ربات|فرانت|بکند|code|web|dev|bot|app/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="7" width="24" height="22" rx="5" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M6 13h24"/>
+          <circle cx="10" cy="10" r="1" fill="currentColor"/>
+          <circle cx="13.5" cy="10" r="1" fill="currentColor"/>
+          <path d="M14 18l-3 3 3 3M22 18l3 3-3 3"/>
+        </svg>`;
+    }
+
+    if (/طراحی|گرافیک|لوگو|ui|ux|برند|عکس|تصویر|design|graphic/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7l8 8-12 12-9 2 2-9L21 7z" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M19 9l8 8"/>
+          <circle cx="11" cy="25" r="1.5" fill="currentColor"/>
+          <path d="M7 31h22"/>
+        </svg>`;
+    }
+
+    if (/محتوا|ترجمه|نویسندگی|مقاله|زبان|ادیت|تدوین|content|translate/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="6" width="20" height="24" rx="4" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M12 12h12M12 17h12M12 22h7"/>
+          <circle cx="25" cy="25" r="4" fill="#0b0e15"/>
+          <path d="M23.5 25l1 1 2-2"/>
+        </svg>`;
+    }
+
+    if (/فروشگاه|فروش|محصول|خدمات|سفارش|shop|store/.test(text)) {
+      return `
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 12h20l-1.5 16h-17L8 12z" fill="currentColor" fill-opacity="0.08"/>
+          <path d="M13 12V9a5 5 0 0 1 10 0v3"/>
+          <path d="M18 17l1.2 2.4 2.6.4-1.9 1.8.4 2.6-2.5-1.3-2.5 1.3.4-2.6-1.9-1.8 2.6-.4L18 17z"/>
+        </svg>`;
+    }
+
+    return `
+      <svg width="38" height="38" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="18 5 29 11.5 29 24.5 18 31 7 24.5 7 11.5 18 5" fill="currentColor" fill-opacity="0.08"/>
+        <circle cx="18" cy="18" r="4.5"/>
+        <path d="M18 5v8.5M18 22.5V31"/>
+      </svg>`;
+  }
+
+
+  function getPostLogoUrl(post) {
+    if (post.image_url && String(post.image_url).trim()) return String(post.image_url).trim();
+    const contact = decodeContactPayload(post.contact_link || '');
+    const link = String(contact.link || '').trim();
+    const threads = link.match(/threads\.(?:net|com)\/@([A-Za-z0-9._]+)/i);
+    if (threads) return `https://unavatar.io/threads/${encodeURIComponent(threads[1])}`;
+    const instagram = link.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+    if (instagram) return `https://unavatar.io/instagram/${encodeURIComponent(instagram[1])}`;
+    return '';
+  }
+
+  function handleLogoError(img) {
+    const fallback = document.createElement('span');
+    fallback.className = 'post-logo-fallback';
+    fallback.textContent = img.dataset.fallback || 'V';
+    img.replaceWith(fallback);
+  }
+
+  function renderPostLogo(post) {
+    const logoUrl = getPostLogoUrl(post);
+    if (logoUrl) {
+      const fallback = String(post.title || 'V').trim().slice(0, 1) || 'V';
+      return `<img src="${escapeAttr(logoUrl)}" class="post-logo-img" alt="لوگوی ${escapeAttr(post.title)}" loading="lazy" referrerpolicy="no-referrer" data-fallback="${escapeAttr(fallback)}" onerror="handleLogoError(this)" />`;
+    }
+    return buildAutoLogoSvg(post);
+  }
+
+
+  function toggleCardDetails(id) {
+    const drawer = document.getElementById(`drawer-${id}`);
+    const card = document.getElementById(`card-${id}`);
+    const btn = document.getElementById(`expand-btn-${id}`);
+    if (!drawer || !card) return;
+
+    const willOpen = !drawer.classList.contains('open');
+    drawer.classList.toggle('open', willOpen);
+    card.classList.toggle('expanded', willOpen);
+    if (btn) {
+      btn.textContent = willOpen ? 'بستن جزئیات ↑' : 'جزئیات بیشتر ↓';
+    }
+  }
+
+  function renderContactSpecs(contact) {
+    const { link, address, phone } = contact;
+    const rows = [];
+
+    if (link) {
+      if (isClickableUrl(link)) {
+        rows.push(`
+          <div class="spec-row">
+            <span class="spec-label">لینک:</span>
+            <a href="${escapeAttr(normalizeHref(link))}" target="_blank" rel="noopener noreferrer" class="spec-link">${escapeAttr(link)} ↗</a>
+          </div>`);
+      } else {
+        rows.push(`
+          <div class="spec-row">
+            <span class="spec-label">لینک:</span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="spec-value">${escapeAttr(link)}</span>
+              <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(link)}')">کپی</button>
+            </span>
+          </div>`);
+      }
+    }
+
+    if (address) {
+      rows.push(`
+        <div class="spec-row">
+          <span class="spec-label">آدرس:</span>
+          <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="spec-value">${escapeAttr(address)}</span>
+            <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(address)}')">کپی</button>
+          </span>
+        </div>`);
+    }
+
+    if (phone) {
+      rows.push(`
+        <div class="spec-row">
+          <span class="spec-label">شماره تماس:</span>
+          <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="spec-value">${escapeAttr(phone)}</span>
+            <button type="button" class="copy-btn" onclick="copyValue(this, '${escapeAttr(phone)}')">کپی</button>
+          </span>
+        </div>`);
+    }
+
+    return rows.join('');
+  }
+
+  function renderPostCard(p) {
+    const shortTitle = String(p.title || '').slice(0, LIMITS.title);
+    const fullText = (p.custom_html && p.custom_html.trim())
+      ? p.custom_html.trim().slice(0, LIMITS.description)
+      : String(p.description || '').trim().slice(0, LIMITS.description);
+    const teaserText = makeShortTeaser(fullText, LIMITS.cardTeaser);
+
+    const contact = decodeContactPayload(p.contact_link);
+
+    return `
+      <article id="card-${p.id}" class="post-card" style="--card-accent: ${p.theme_color || '#e8c66a'}; ${p.custom_css || ''}">
+        <div>
+          <div class="post-icon-wrap">${renderPostLogo(p)}</div>
+          <div class="post-category-kicker">${escapeAttr(p.category)}</div>
+          <h2 class="post-title">${escapeAttr(shortTitle)} ${!p.is_approved ? '<span class="status-pending">(در انتظار تایید)</span>' : ''}</h2>
+          <div class="post-divider"></div>
+          <div class="post-desc">${escapeAttr(teaserText)}</div>
+
+          <button id="expand-btn-${p.id}" type="button" class="expand-btn" onclick="toggleCardDetails('${p.id}')">جزئیات بیشتر ↓</button>
+
+          <div id="drawer-${p.id}" class="details-drawer">
+            <div class="details-heading">توضیحات کامل و اطلاعات ارتباطی</div>
+            <div class="details-body">${escapeAttr(fullText)}</div>
+            <div class="details-specs">
+              <div class="spec-row">
+                <span class="spec-label">زمینه فعالیت:</span>
+                <span class="spec-value">${escapeAttr(p.category || 'سایر')}</span>
+              </div>
+              ${renderContactSpecs(contact)}
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function applySearchFilter() {}
+  function clearSearch() {}
+  function initSafeSearchBox() {}
+  function filterAdminPosts() {
+    const q = document.getElementById('admin-search').value.trim().toLowerCase();
+    document.querySelectorAll('#admin-posts-list .admin-item').forEach(item => {
+      item.style.display = !q || item.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  async function loadPosts() {}
+
+  function switchAdminTab(tab) {
+    document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
+    document.getElementById('admin-add').style.display = tab === 'add' ? 'block' : 'none';
+    document.getElementById('admin-ideas-list').style.display = tab === 'ideas' ? 'block' : 'none';
+    document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
+    document.getElementById('admin-bulk-import').style.display = tab === 'bulk' ? 'block' : 'none';
+    document.getElementById('admin-search-wrap').style.display = tab === 'posts' ? 'block' : 'none';
+    document.getElementById('tab-btn-posts').classList.toggle('btn-primary', tab === 'posts');
+    document.getElementById('tab-btn-add').classList.toggle('btn-primary', tab === 'add');
+    document.getElementById('tab-btn-ideas').classList.toggle('btn-primary', tab === 'ideas');
+    document.getElementById('tab-btn-users').classList.toggle('btn-primary', tab === 'users');
+    document.getElementById('tab-btn-bulk').classList.toggle('btn-primary', tab === 'bulk');
+    if (tab === 'add') { handleCategoryChange(); updateFormCounters(); }
+  }
+
+  function copyPostBrief(id) {
+    const post = adminPostsCache.find(item => String(item.id) === String(id));
+    if (!post) return;
+    const c = decodeContactPayload(post.contact_link);
+    const currentTitle = document.getElementById(`title-${id}`)?.value.trim() || post.title;
+    const currentCategory = resolveAdminCategory(id);
+    const currentColor = document.getElementById(`color-${id}`)?.value || post.theme_color || '#e8c66a';
+    const currentMainText = document.getElementById(`html-${id}`)?.value.trim() || post.description;
+
+    const text = [
+      `کاربر: @${post.username}`,
+      `عنوان: ${currentTitle}`,
+      `زمینه فعالیت: ${currentCategory}`,
+      `رنگ کارت: ${currentColor}`,
+      `لینک: ${c.link || 'ندارد'}`,
+      `آدرس: ${c.address || 'ندارد'}`,
+      `شماره تماس: ${c.phone || 'ندارد'}`,
+      `متن توضیحات: ${currentMainText}`
+    ].join('\n');
+
+    copyValue(null, text);
+    alert('مشخصات درخواست کپی شد.');
+  }
+
+  function copyIdeaText(btn, id) {
+    const idea = adminIdeasCache.find(item => String(item.id) === String(id));
+    if (!idea) return;
+    copyValue(btn, idea.description || '');
+  }
+
+  function togglePreview(id) {
+    const post = adminPostsCache.find(item => String(item.id) === String(id));
+    const box = document.getElementById(`preview-${id}`);
+    if (!post || !box) return;
+
+    const isOpen = box.classList.contains('active');
+    if (isOpen) {
+      box.classList.remove('active');
+      box.innerHTML = '';
+      return;
+    }
+
+    const unifiedText = document.getElementById(`html-${id}`).value.trim().slice(0, LIMITS.description) || post.description;
+
+    const previewItem = {
+      ...post,
+      title: document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title) || post.title,
+      category: resolveAdminCategory(id),
+      description: unifiedText,
+      theme_color: document.getElementById(`color-${id}`).value || post.theme_color || '#e8c66a',
+      image_url: document.getElementById(`img-${id}`).value.trim(),
+      contact_link: encodeContactPayload(
+        document.getElementById(`link-${id}`).value,
+        document.getElementById(`addr-${id}`).value,
+        document.getElementById(`phone-${id}`).value
+      ),
+      custom_css: document.getElementById(`css-${id}`).value.trim(),
+      custom_html: unifiedText
+    };
+
+    box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">پیش‌نمایش کارت:</div>` + renderPostCard(previewItem);
+    box.classList.add('active');
+  }
+
+  function renderCategorySelectHtml(id, currentCategory) {
+    const cleanCat = String(currentCategory || '').trim();
+    const isPreset = PRESET_CATEGORIES.includes(cleanCat);
+    const selectVal = isPreset ? cleanCat : 'سایر';
+    const customVal = isPreset ? '' : cleanCat.slice(0, LIMITS.customCategory);
+
+    const optionsHtml = [
+      ...PRESET_CATEGORIES.map(cat => `<option value="${escapeAttr(cat)}" ${selectVal === cat ? 'selected' : ''}>${escapeAttr(cat)}</option>`),
+      `<option value="سایر" ${selectVal === 'سایر' ? 'selected' : ''}>سایر</option>`
+    ].join('');
+
+    return `
+      <select id="cat-select-${id}" onchange="handleAdminCategoryChange('${id}')">${optionsHtml}</select>
+      <div id="cat-custom-wrap-${id}" style="margin-top:6px; display:${selectVal === 'سایر' ? 'block' : 'none'};">
+        <input type="text" id="cat-custom-${id}" maxlength="20" value="${escapeAttr(customVal)}" placeholder="زمینه دلخواه (حداکثر ۲۰ کاراکتر)" />
+      </div>
+    `;
+  }
+
+  async function loadAdminData() {
+    const { data: allRows, error: postsErr } = await db
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    const { data: users, error: usersErr } = await db
+      .from('profiles')
+      .select('*');
+
+    if (postsErr || usersErr) {
+      document.getElementById('admin-posts-list').innerHTML = '<p style="color:#fca5a5;">خطا در دریافت اطلاعات مدیریت.</p>';
+      return;
+    }
+
+    adminPostsCache = (allRows || []).filter(item => !isIdeaRecord(item));
+    adminIdeasCache = (allRows || []).filter(item => isIdeaRecord(item));
+
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="admin-stat"><b>${adminPostsCache.length}</b><span>همه پیج‌ها</span></div>
+      <div class="admin-stat"><b>${adminPostsCache.filter(p => p.is_approved).length}</b><span>منتشرشده</span></div>
+      <div class="admin-stat"><b>${adminPostsCache.filter(p => !p.is_approved).length}</b><span>در انتظار انتشار</span></div>
+      <div class="admin-stat"><b>${(users || []).length}</b><span>حساب‌های ثبت‌شده</span></div>`;
+    const ideasTabBtn = document.getElementById('tab-btn-ideas');
+    if (ideasTabBtn) {
+      ideasTabBtn.textContent = adminIdeasCache.length
+        ? `پیشنهادهای قبلی (${adminIdeasCache.length})`
+        : 'پیشنهادهای قبلی';
+    }
+
+    document.getElementById('admin-posts-list').innerHTML = adminPostsCache.map(p => {
+      const c = decodeContactPayload(p.contact_link);
+      const unifiedBody = (p.custom_html && p.custom_html.trim()) ? p.custom_html.trim() : (p.description || '');
+
+      return `
+      <div class="admin-item">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <b>${escapeAttr(p.title)}</b>
+          <span class="${p.is_approved ? 'status-ok' : 'status-pending'}">${p.is_approved ? 'منتشر شده' : 'در انتظار تایید'}</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
+          ثبت‌کننده: @${escapeAttr(p.username)} | زمینه فعلی: ${escapeAttr(p.category)} | رنگ فعلی: ${escapeAttr(p.theme_color || '#e8c66a')}
+        </p>
+
+        <div class="form-group" style="margin-top:8px;">
+          <div class="row" style="margin-bottom:6px;">
+            <div>
+              <label class="admin-edit-label">عنوان کارت (تا ۶۰ کاراکتر)</label>
+              <input type="text" id="title-${p.id}" maxlength="60" value="${escapeAttr(p.title || '')}" placeholder="عنوان کارت" />
+            </div>
+            <div>
+              <label class="admin-edit-label">زمینه فعالیت</label>
+              ${renderCategorySelectHtml(p.id, p.category)}
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:6px; align-items:end;">
+            <div>
+              <label class="admin-edit-label">لینک مستقیم لوگو یا عکس (URL) - خالی بماند از لینک پیج گرفته می‌شود</label>
+              <input type="text" id="img-${p.id}" value="${escapeAttr(p.image_url || '')}" placeholder="لینک لوگو یا عکس (اختیاری)" />
+            </div>
+            <div>
+              <label class="admin-edit-label">رنگ تم کارت</label>
+              <input type="color" id="color-${p.id}" value="${escapeAttr(p.theme_color || '#e8c66a')}" style="height:42px; padding:4px;" />
+            </div>
+          </div>
+
+          <label class="admin-edit-label">اطلاعات ارتباطی و آدرس (همه اختیاری - هر کدام تا ۵۰ کاراکتر)</label>
+          <div class="row-3" style="margin-bottom:6px;">
+            <input type="text" id="link-${p.id}" maxlength="50" value="${escapeAttr(c.link)}" placeholder="لینک (اختیاری - تا ۵۰ کاراکتر)" />
+            <input type="text" id="addr-${p.id}" maxlength="50" value="${escapeAttr(c.address)}" placeholder="آدرس (اختیاری - تا ۵۰ کاراکتر)" />
+            <input type="text" id="phone-${p.id}" maxlength="50" value="${escapeAttr(c.phone)}" placeholder="شماره تماس (اختیاری - تا ۵۰ کاراکتر)" />
+          </div>
+
+          <input type="text" id="css-${p.id}" value="${escapeAttr(p.custom_css || '')}" placeholder="استایل CSS کارت (اختیاری)" style="margin-bottom:6px;" />
+
+          <label class="admin-edit-label">متن توضیحات کارت (خلاصه روی کارت و متن کامل در جزئیات بیشتر - تا ۵۰۰ کاراکتر)</label>
+          <textarea id="html-${p.id}" rows="4" maxlength="500" placeholder="متن توضیحات کاربر و جزئیات بیشتر...">${escapeAttr(unifiedBody)}</textarea>
+        </div>
+
+        <div class="admin-actions">
+          ${!p.is_approved
+            ? `<button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">ذخیره طراحی و انتشار در سایت</button>`
+            : `<button class="btn btn-sm btn-success" onclick="adminUpdatePost('${p.id}', true)">بروزرسانی طراحی</button>
+               <button class="btn btn-sm" onclick="adminUpdatePost('${p.id}', false)">لغو انتشار</button>`
+          }
+          <button class="btn btn-sm" onclick="togglePreview('${p.id}')">پیش‌نمایش زنده</button>
+          <button class="btn btn-sm" onclick="copyPostBrief('${p.id}')">کپی اطلاعات</button>
+          <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${p.id}')">حذف</button>
+        </div>
+
+        <div id="preview-${p.id}" class="preview-box"></div>
+      </div>
+    `;
+    }).join('') || '<p style="color:var(--muted); font-size:0.85rem;">هنوز پیجی ثبت نشده است.</p>';
+
+    document.getElementById('admin-ideas-list').innerHTML = adminIdeasCache.length
+      ? adminIdeasCache.map(idea => `
+          <div class="admin-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <b style="color:var(--success);">از طرف: ${escapeAttr(idea.username || 'مهمان')}</b>
+              <span style="font-size:0.78rem; color:var(--muted);">${idea.created_at ? new Date(idea.created_at).toLocaleDateString('fa-IR') : ''}</span>
+            </div>
+            <p style="font-size:0.9rem; color:#e4e0d5; white-space:pre-line; word-break:break-word;">${escapeAttr(idea.description || '')}</p>
+            <div class="admin-actions">
+              <button class="btn btn-sm" onclick="copyIdeaText(this, '${idea.id}')">کپی متن ایده</button>
+              <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${idea.id}')">حذف پیشنهاد</button>
+            </div>
+          </div>
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">پیشنهاد قبلی‌ای وجود ندارد.</p>';
+
+    document.getElementById('admin-users-list').innerHTML = (users || []).length
+      ? users.map(u => `
+          <div class="admin-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>@${escapeAttr(u.username)} ${u.is_admin ? '⭐ (مدیر)' : ''}</span>
+            <span style="display:flex; gap:8px; align-items:center;">
+              <span style="font-size:0.8rem; color:var(--muted);">${u.created_at ? new Date(u.created_at).toLocaleDateString('fa-IR') : 'ثبت‌شده'}</span>
+              <button class="btn btn-sm" onclick="toggleUserAdmin('${u.id}', ${Boolean(u.is_admin)})">${u.is_admin ? 'حذف دسترسی مدیر' : 'مدیر شود'}</button>
+            </span>
+          </div>
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">هیچ کاربری یافت نشد.</p>';
+  }
+
+  async function adminUpdatePost(id, approve) {
+    const existing = adminPostsCache.find(item => String(item.id) === String(id));
+    const title = (document.getElementById(`title-${id}`).value.trim().slice(0, LIMITS.title)) || existing?.title || '';
+    const category = resolveAdminCategory(id);
+    const unifiedText = (document.getElementById(`html-${id}`).value.trim().slice(0, LIMITS.description)) || existing?.description || '';
+    const theme_color = document.getElementById(`color-${id}`).value || existing?.theme_color || '#e8c66a';
+    const image_url = document.getElementById(`img-${id}`).value.trim();
+    const contact_link = encodeContactPayload(
+      document.getElementById(`link-${id}`).value,
+      document.getElementById(`addr-${id}`).value,
+      document.getElementById(`phone-${id}`).value
+    );
+    const custom_css = document.getElementById(`css-${id}`).value.trim();
+
+    const { error } = await db.from('posts').update({
+      is_approved: approve,
+      title,
+      category,
+      description: unifiedText,
+      theme_color,
+      image_url,
+      contact_link,
+      custom_css,
+      custom_html: unifiedText
+    }).eq('id', id);
+
+    await loadAdminData();
+    await loadPosts();
+  }
+
+
+  const BULK_CATEGORY_MAP = {
+    'بافتنی و قلاب‌بافی': 'بافتنی و قلاب‌بافی',
+    'کیک، شیرینی و پخت‌وپز': 'کیک و شیرینی خانگی',
+    'کیک و شیرینی و پخت‌وپز': 'کیک و شیرینی خانگی',
+    'آموزش هوش مصنوعی، تکنولوژی و زبان': 'آموزش هوش مصنوعی',
+    'دست‌سازه و خدمات کوچک دیگر': 'دست‌سازه و خدمات',
+    'دست‌سازه و خدمات کوچک': 'دست‌سازه و خدمات'
+  };
+  const BULK_THEME_COLORS = ['#e8c66a', '#65d6a0', '#7dd3fc', '#f0abfc', '#fda4af', '#a7f3d0', '#fde68a', '#c4b5fd'];
+
+  function normalizeBulkCategory(row) {
+    const raw = String(row.category || row.category_suggested || row['دسته‌بندی'] || row['دسته'] || 'سایر').trim();
+    const titleAndDesc = `${row.title || ''} ${row.description || ''}`;
+    if (/english|انگلیسی|زبان/i.test(titleAndDesc) && /آموزش/.test(raw)) return 'آموزش زبان';
+    if (/رزین/.test(titleAndDesc)) return 'رزین و دست‌سازه';
+    if (/گل و گیاه|گلخانه|گیاه آپارتمانی/.test(titleAndDesc)) return 'گل و گیاه';
+    if (/مزون|خیاطی|لباس/.test(titleAndDesc)) return 'خیاطی و پوشاک';
+    if (/شمع|گیفت/.test(titleAndDesc)) return 'شمع و گیفت';
+    if (/دستگیره|محصولات پارچه‌ای|دوخت/.test(titleAndDesc)) return 'دوخت و دست‌سازه';
+    if (BULK_CATEGORY_MAP[raw]) return BULK_CATEGORY_MAP[raw];
+    return raw.slice(0, LIMITS.customCategory) || 'سایر';
+  }
+
+  function parseBulkCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    const clean = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      const next = clean[i + 1];
+      if (quoted) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === ',') {
+        row.push(cell); cell = '';
+      } else if (ch === '\n') {
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else if (ch !== '\r') {
+        cell += ch;
+      }
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const nonEmpty = rows.filter(r => r.some(v => String(v).trim()));
+    if (nonEmpty.length < 2) return [];
+    const headers = nonEmpty[0].map(h => String(h).trim());
+    return nonEmpty.slice(1).map(values => {
+      const obj = {};
+      headers.forEach((header, index) => { obj[header] = values[index] || ''; });
+      return obj;
+    });
+  }
+
+  function parseBulkText(text) {
+    const clean = String(text || '').trim();
+    if (!clean) throw new Error('داده‌ای وارد نشده است.');
+    if (clean.startsWith('[') || clean.startsWith('{')) {
+      const parsed = JSON.parse(clean);
+      const rows = Array.isArray(parsed) ? parsed : (parsed.items || parsed.posts || parsed.data);
+      if (!Array.isArray(rows)) throw new Error('JSON باید یک آرایه از آگهی‌ها باشد.');
+      return rows;
+    }
+    return parseBulkCsv(clean);
+  }
+
+  function normalizeBulkRow(row, index) {
+    const existingContact = decodeContactPayload(row.contact_link || '');
+    const title = String(row.title || row['عنوان'] || '').trim().slice(0, LIMITS.title);
+    const description = String(row.description || row.custom_html || row['توضیحات'] || '').trim().slice(0, LIMITS.description);
+    const link = String(row.link || row.source_link || existingContact.link || row['لینک'] || '').trim();
+    let address = String(row.address || existingContact.address || row['آدرس'] || '').trim().slice(0, LIMITS.address);
+    if (address === 'آنلاین') address = '';
+    const phone = String(row.phone || existingContact.phone || row['تلفن'] || '').trim().slice(0, LIMITS.phone);
+    const category = normalizeBulkCategory(row);
+    const themeColor = /^#[0-9a-f]{6}$/i.test(String(row.theme_color || ''))
+      ? String(row.theme_color)
+      : BULK_THEME_COLORS[index % BULK_THEME_COLORS.length];
+    const errors = [];
+    if (!title) errors.push('عنوان ندارد');
+    if (!description) errors.push('توضیح ندارد');
+    if (link.length > LIMITS.link) errors.push('لینک بیشتر از ۵۰ نویسه است');
+    return {
+      index,
+      title,
+      category,
+      description,
+      link,
+      address,
+      phone,
+      theme_color: themeColor,
+      image_url: String(row.image_url || row.logo_url || row.logo || '').trim(),
+      errors,
+      duplicate: false,
+      imported: false
+    };
+  }
+
+  function markBulkDuplicates(rows) {
+    const seenLinks = new Set();
+    const seenTitles = new Set();
+    rows.forEach(row => {
+      const linkKey = row.link.toLowerCase();
+      const titleKey = row.title.toLowerCase();
+      const existsOnSite = adminPostsCache.some(post => {
+        const contact = decodeContactPayload(post.contact_link || '');
+        return (linkKey && (contact.link.toLowerCase() === linkKey || String(post.contact_link || '').toLowerCase().includes(linkKey)))
+          || (!linkKey && String(post.title || '').trim().toLowerCase() === titleKey);
+      });
+      row.duplicate = existsOnSite || (linkKey && seenLinks.has(linkKey)) || (!linkKey && seenTitles.has(titleKey));
+      if (linkKey) seenLinks.add(linkKey);
+      if (titleKey) seenTitles.add(titleKey);
+    });
+  }
+
+  function renderBulkPreview() {
+    const preview = document.getElementById('bulk-preview');
+    const summary = document.getElementById('bulk-summary');
+    const importBtn = document.getElementById('bulk-import-btn');
+    const fresh = bulkImportRows.filter(r => !r.duplicate && !r.errors.length && !r.imported).length;
+    const duplicates = bulkImportRows.filter(r => r.duplicate).length;
+    const errors = bulkImportRows.filter(r => r.errors.length).length;
+    const imported = bulkImportRows.filter(r => r.imported).length;
+    summary.textContent = bulkImportRows.length
+      ? `مجموع: ${bulkImportRows.length} مورد | آماده ثبت: ${fresh} | تکراری: ${duplicates} | دارای خطا: ${errors}${imported ? ` | ثبت‌شده: ${imported}` : ''}`
+      : '';
+    importBtn.disabled = fresh === 0;
+    preview.innerHTML = bulkImportRows.map(row => {
+      const status = row.imported ? 'ثبت شد' : row.errors.length ? 'خطا' : row.duplicate ? 'تکراری' : 'جدید';
+      const badgeClass = row.imported || (!row.errors.length && !row.duplicate) ? 'bulk-badge-new' : row.duplicate ? 'bulk-badge-duplicate' : 'bulk-badge-error';
+      const selectable = !row.imported && !row.duplicate && !row.errors.length;
+      return `
+        <div class="bulk-row">
+          <input type="checkbox" id="bulk-row-${row.index}" ${selectable ? 'checked' : 'disabled'} />
+          <div>
+            <div class="bulk-row-title">${escapeAttr(row.title || 'بدون عنوان')}</div>
+            <div class="bulk-row-meta">${escapeAttr(row.category)}${row.address ? ` | ${escapeAttr(row.address)}` : ''}${row.link ? `<br><span dir="ltr">${escapeAttr(row.link)}</span>` : ''}${row.errors.length ? `<br>${escapeAttr(row.errors.join('، '))}` : ''}</div>
+          </div>
+          <span class="bulk-badge ${badgeClass}">${status}</span>
+        </div>`;
+    }).join('');
+  }
+
+  async function previewBulkImport() {
+    const summary = document.getElementById('bulk-summary');
+    try {
+      if (!currentUser || !currentProfile?.is_admin) throw new Error('فقط مدیر سایت می‌تواند ورود گروهی انجام دهد.');
+      await loadAdminData();
+      const rawRows = parseBulkText(document.getElementById('bulk-text').value);
+      if (!rawRows.length) throw new Error('هیچ ردیفی در داده پیدا نشد.');
+      bulkImportRows = rawRows.map(normalizeBulkRow);
+      markBulkDuplicates(bulkImportRows);
+      renderBulkPreview();
+    } catch (error) {
+      bulkImportRows = [];
+      document.getElementById('bulk-preview').innerHTML = '';
+      document.getElementById('bulk-import-btn').disabled = true;
+      summary.textContent = 'خطا در خواندن داده: ' + error.message;
+    }
+  }
+
+  function handleBulkFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('bulk-text').value = String(reader.result || '');
+      previewBulkImport();
+    };
+    reader.onerror = () => {
+      document.getElementById('bulk-summary').textContent = 'خواندن فایل انجام نشد.';
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function clearBulkImport() {
+    bulkImportRows = [];
+    document.getElementById('bulk-file').value = '';
+    document.getElementById('bulk-text').value = '';
+    document.getElementById('bulk-summary').textContent = '';
+    document.getElementById('bulk-preview').innerHTML = '';
+    document.getElementById('bulk-import-btn').disabled = true;
+  }
+
+  async function runBulkImport() {
+    const summary = document.getElementById('bulk-summary');
+    const importBtn = document.getElementById('bulk-import-btn');
+    if (!currentUser || !currentProfile?.is_admin) {
+      summary.textContent = 'فقط مدیر سایت می‌تواند ورود گروهی انجام دهد.';
+      return;
+    }
+    const selected = bulkImportRows.filter(row => {
+      const checkbox = document.getElementById(`bulk-row-${row.index}`);
+      return checkbox && checkbox.checked && !row.duplicate && !row.errors.length && !row.imported;
+    });
+    if (!selected.length) {
+      summary.textContent = 'موردی برای ثبت انتخاب نشده است.';
+      return;
+    }
+    const publishNow = document.getElementById('bulk-publish').checked;
+    if (!confirm(`${selected.length} مورد وارد سایت شود؟${publishNow ? '\nاین موارد بلافاصله منتشر می‌شوند.' : '\nاین موارد در انتظار تأیید می‌مانند.'}`)) return;
+
+    importBtn.disabled = true;
+    summary.textContent = 'در حال ثبت موارد انتخاب‌شده...';
+    const username = currentProfile.username || currentUser.email.split('@')[0];
+    const payload = selected.map(row => ({
+      user_id: currentUser.id,
+      username,
+      title: row.title,
+      category: row.category,
+      description: row.description,
+      custom_html: row.description,
+      contact_link: encodeContactPayload(row.link, row.address, row.phone),
+      theme_color: row.theme_color,
+      image_url: row.image_url,
+      is_approved: publishNow
+    }));
+
+    const { error } = await db.from('posts').insert(payload);
+    if (error) {
+      summary.textContent = 'ثبت گروهی انجام نشد: ' + error.message;
+      importBtn.disabled = false;
+      return;
+    }
+
+    selected.forEach(row => { row.imported = true; });
+    await loadAdminData();
+    renderBulkPreview();
+    summary.textContent += ` ${selected.length} مورد با موفقیت ثبت شد.`;
+  }
+
+  async function toggleUserAdmin(userId, isAdmin) {
+    if (String(userId) === String(currentUser.id) && isAdmin) {
+      alert('نمی‌توانید دسترسی مدیریت حساب خودتان را حذف کنید.');
+      return;
+    }
+    const action = isAdmin ? 'حذف دسترسی مدیر از این حساب' : 'مدیرکردن این حساب';
+    if (!confirm(`${action} انجام شود؟`)) return;
+    const { error } = await db.from('profiles').update({ is_admin: !isAdmin }).eq('id', userId);
+    if (error) {
+      alert('تغییر دسترسی انجام نشد: ' + error.message);
+      return;
+    }
+    await loadAdminData();
+  }
+
+  async function adminDeletePost(id) {
+    if (!confirm('این مورد حذف شود؟')) return;
+    const { error } = await db.from('posts').delete().eq('id', id);
+    if (error) { alert('حذف انجام نشد: ' + error.message); return; }
+    await loadAdminData();
+  }
+
+  const particleBox = document.getElementById('particles');
+  for (let i = 0; i < 32; i++) {
+    const particle = document.createElement('span');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.animationDuration = 7 + Math.random() * 9 + 's';
+    particle.style.animationDelay = Math.random() * 10 + 's';
+    particle.style.opacity = Math.random();
+    particleBox.appendChild(particle);
+  }
+
+  updateFormCounters();
+  checkSession();
+</script>
+</body>
+</html>
