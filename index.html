@@ -598,6 +598,20 @@
     .preview-box.active { display: block; }
     .status-pending { color: #fbbf24; font-size: 0.8rem; }
     .status-ok { color: var(--success); font-size: 0.8rem; }
+    .bulk-help { color: var(--muted); font-size: 0.84rem; line-height: 1.9; margin-bottom: 14px; }
+    .bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .bulk-check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.9rem; margin: 10px 0; }
+    .bulk-check input { width: auto; }
+    .bulk-summary { margin: 12px 0; color: var(--muted); font-size: 0.9rem; line-height: 1.9; }
+    .bulk-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 8px; }
+    .bulk-row input { width: auto; margin-top: 4px; }
+    .bulk-row-title { font-weight: 700; margin-bottom: 4px; }
+    .bulk-row-meta { color: var(--muted); font-size: 0.82rem; line-height: 1.8; overflow-wrap: anywhere; }
+    .bulk-badge { font-size: 0.76rem; border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+    .bulk-badge-new { color: var(--success); }
+    .bulk-badge-duplicate { color: #fbbf24; }
+    .bulk-badge-error { color: #fca5a5; }
+    @media (max-width: 600px) { .bulk-row { grid-template-columns: auto 1fr; } .bulk-badge { grid-column: 2; justify-self: start; } }
   </style>
 </head>
 <body>
@@ -770,10 +784,36 @@
       <button id="tab-btn-posts" class="btn btn-sm btn-primary" onclick="switchAdminTab('posts')">مدیریت پست‌ها</button>
       <button id="tab-btn-ideas" class="btn btn-sm" onclick="switchAdminTab('ideas')">💡 پیشنهادات و ایده‌ها</button>
       <button id="tab-btn-users" class="btn btn-sm" onclick="switchAdminTab('users')">لیست کاربران</button>
+      <button id="tab-btn-bulk" class="btn btn-sm" onclick="switchAdminTab('bulk')">ورود گروهی</button>
     </div>
     <div id="admin-posts-list">در حال بارگذاری...</div>
     <div id="admin-ideas-list" style="display:none;">در حال بارگذاری...</div>
     <div id="admin-users-list" style="display:none;">در حال بارگذاری...</div>
+    <div id="admin-bulk-import" style="display:none;">
+      <p class="bulk-help">
+        فایل JSON یا CSV آگهی‌ها را انتخاب کنید یا محتوای آن را بچسبانید. قبل از ثبت، پیش‌نمایش و موارد تکراری یا دارای خطا نمایش داده می‌شوند و فقط ردیف‌های انتخاب‌شده وارد سایت می‌شوند.
+        ستون‌های قابل قبول: title، category یا category_suggested، description، link، address، phone و theme_color.
+      </p>
+      <div class="form-group">
+        <div class="label-row"><label for="bulk-file">فایل JSON یا CSV</label></div>
+        <input type="file" id="bulk-file" accept=".json,.csv,application/json,text/csv" onchange="handleBulkFile(event)" />
+      </div>
+      <div class="form-group">
+        <div class="label-row"><label for="bulk-text">یا چسباندن مستقیم داده</label></div>
+        <textarea id="bulk-text" rows="8" dir="ltr" placeholder='[{"title":"...","category":"...","description":"...","link":"https://..."}]'></textarea>
+      </div>
+      <label class="bulk-check">
+        <input type="checkbox" id="bulk-publish" checked />
+        موارد واردشده بلافاصله منتشر شوند
+      </label>
+      <div class="bulk-actions">
+        <button type="button" class="btn btn-primary" onclick="previewBulkImport()">بررسی و پیش‌نمایش</button>
+        <button type="button" class="btn btn-success" id="bulk-import-btn" onclick="runBulkImport()" disabled>ثبت موارد انتخاب‌شده</button>
+        <button type="button" class="btn" onclick="clearBulkImport()">پاک‌کردن</button>
+      </div>
+      <div id="bulk-summary" class="bulk-summary"></div>
+      <div id="bulk-preview"></div>
+    </div>
   </div>
 
   <div id="feed" class="feed">
@@ -811,6 +851,7 @@
   let allVisiblePosts = [];
   let adminPostsCache = [];
   let adminIdeasCache = [];
+  let bulkImportRows = [];
 
   const toInternalEmail = (username) => `${username.trim().toLowerCase()}@vitrino.local`;
   const isIdeaRecord = (post) => String(post?.category || '').trim() === IDEA_MARKER;
@@ -1423,10 +1464,12 @@
     document.getElementById('admin-posts-list').style.display = tab === 'posts' ? 'block' : 'none';
     document.getElementById('admin-ideas-list').style.display = tab === 'ideas' ? 'block' : 'none';
     document.getElementById('admin-users-list').style.display = tab === 'users' ? 'block' : 'none';
+    document.getElementById('admin-bulk-import').style.display = tab === 'bulk' ? 'block' : 'none';
 
     document.getElementById('tab-btn-posts').classList.toggle('btn-primary', tab === 'posts');
     document.getElementById('tab-btn-ideas').classList.toggle('btn-primary', tab === 'ideas');
     document.getElementById('tab-btn-users').classList.toggle('btn-primary', tab === 'users');
+    document.getElementById('tab-btn-bulk').classList.toggle('btn-primary', tab === 'bulk');
   }
 
   function copyPostBrief(id) {
@@ -1655,6 +1698,240 @@
 
     await loadAdminData();
     await loadPosts();
+  }
+
+
+  const BULK_CATEGORY_MAP = {
+    'بافتنی و قلاب‌بافی': 'بافتنی و قلاب‌بافی',
+    'کیک، شیرینی و پخت‌وپز': 'کیک و شیرینی خانگی',
+    'کیک و شیرینی و پخت‌وپز': 'کیک و شیرینی خانگی',
+    'آموزش هوش مصنوعی، تکنولوژی و زبان': 'آموزش هوش مصنوعی',
+    'دست‌سازه و خدمات کوچک دیگر': 'دست‌سازه و خدمات',
+    'دست‌سازه و خدمات کوچک': 'دست‌سازه و خدمات'
+  };
+  const BULK_THEME_COLORS = ['#e8c66a', '#65d6a0', '#7dd3fc', '#f0abfc', '#fda4af', '#a7f3d0', '#fde68a', '#c4b5fd'];
+
+  function normalizeBulkCategory(row) {
+    const raw = String(row.category || row.category_suggested || row['دسته‌بندی'] || row['دسته'] || 'سایر').trim();
+    const titleAndDesc = `${row.title || ''} ${row.description || ''}`;
+    if (/english|انگلیسی|زبان/i.test(titleAndDesc) && /آموزش/.test(raw)) return 'آموزش زبان';
+    if (/رزین/.test(titleAndDesc)) return 'رزین و دست‌سازه';
+    if (/گل و گیاه|گلخانه|گیاه آپارتمانی/.test(titleAndDesc)) return 'گل و گیاه';
+    if (/مزون|خیاطی|لباس/.test(titleAndDesc)) return 'خیاطی و پوشاک';
+    if (/شمع|گیفت/.test(titleAndDesc)) return 'شمع و گیفت';
+    if (/دستگیره|محصولات پارچه‌ای|دوخت/.test(titleAndDesc)) return 'دوخت و دست‌سازه';
+    if (BULK_CATEGORY_MAP[raw]) return BULK_CATEGORY_MAP[raw];
+    return raw.slice(0, LIMITS.customCategory) || 'سایر';
+  }
+
+  function parseBulkCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    const clean = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      const next = clean[i + 1];
+      if (quoted) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === ',') {
+        row.push(cell); cell = '';
+      } else if (ch === '\n') {
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else if (ch !== '\r') {
+        cell += ch;
+      }
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const nonEmpty = rows.filter(r => r.some(v => String(v).trim()));
+    if (nonEmpty.length < 2) return [];
+    const headers = nonEmpty[0].map(h => String(h).trim());
+    return nonEmpty.slice(1).map(values => {
+      const obj = {};
+      headers.forEach((header, index) => { obj[header] = values[index] || ''; });
+      return obj;
+    });
+  }
+
+  function parseBulkText(text) {
+    const clean = String(text || '').trim();
+    if (!clean) throw new Error('داده‌ای وارد نشده است.');
+    if (clean.startsWith('[') || clean.startsWith('{')) {
+      const parsed = JSON.parse(clean);
+      const rows = Array.isArray(parsed) ? parsed : (parsed.items || parsed.posts || parsed.data);
+      if (!Array.isArray(rows)) throw new Error('JSON باید یک آرایه از آگهی‌ها باشد.');
+      return rows;
+    }
+    return parseBulkCsv(clean);
+  }
+
+  function normalizeBulkRow(row, index) {
+    const existingContact = decodeContactPayload(row.contact_link || '');
+    const title = String(row.title || row['عنوان'] || '').trim().slice(0, LIMITS.title);
+    const description = String(row.description || row.custom_html || row['توضیحات'] || '').trim().slice(0, LIMITS.description);
+    const link = String(row.link || row.source_link || existingContact.link || row['لینک'] || '').trim();
+    let address = String(row.address || existingContact.address || row['آدرس'] || '').trim().slice(0, LIMITS.address);
+    if (address === 'آنلاین') address = '';
+    const phone = String(row.phone || existingContact.phone || row['تلفن'] || '').trim().slice(0, LIMITS.phone);
+    const category = normalizeBulkCategory(row);
+    const themeColor = /^#[0-9a-f]{6}$/i.test(String(row.theme_color || ''))
+      ? String(row.theme_color)
+      : BULK_THEME_COLORS[index % BULK_THEME_COLORS.length];
+    const errors = [];
+    if (!title) errors.push('عنوان ندارد');
+    if (!description) errors.push('توضیح ندارد');
+    if (link.length > LIMITS.link) errors.push('لینک بیشتر از ۵۰ نویسه است');
+    return {
+      index,
+      title,
+      category,
+      description,
+      link,
+      address,
+      phone,
+      theme_color: themeColor,
+      errors,
+      duplicate: false,
+      imported: false
+    };
+  }
+
+  function markBulkDuplicates(rows) {
+    const seenLinks = new Set();
+    const seenTitles = new Set();
+    rows.forEach(row => {
+      const linkKey = row.link.toLowerCase();
+      const titleKey = row.title.toLowerCase();
+      const existsOnSite = adminPostsCache.some(post => {
+        const contact = decodeContactPayload(post.contact_link || '');
+        return (linkKey && (contact.link.toLowerCase() === linkKey || String(post.contact_link || '').toLowerCase().includes(linkKey)))
+          || (!linkKey && String(post.title || '').trim().toLowerCase() === titleKey);
+      });
+      row.duplicate = existsOnSite || (linkKey && seenLinks.has(linkKey)) || (!linkKey && seenTitles.has(titleKey));
+      if (linkKey) seenLinks.add(linkKey);
+      if (titleKey) seenTitles.add(titleKey);
+    });
+  }
+
+  function renderBulkPreview() {
+    const preview = document.getElementById('bulk-preview');
+    const summary = document.getElementById('bulk-summary');
+    const importBtn = document.getElementById('bulk-import-btn');
+    const fresh = bulkImportRows.filter(r => !r.duplicate && !r.errors.length && !r.imported).length;
+    const duplicates = bulkImportRows.filter(r => r.duplicate).length;
+    const errors = bulkImportRows.filter(r => r.errors.length).length;
+    const imported = bulkImportRows.filter(r => r.imported).length;
+    summary.textContent = bulkImportRows.length
+      ? `مجموع: ${bulkImportRows.length} مورد | آماده ثبت: ${fresh} | تکراری: ${duplicates} | دارای خطا: ${errors}${imported ? ` | ثبت‌شده: ${imported}` : ''}`
+      : '';
+    importBtn.disabled = fresh === 0;
+    preview.innerHTML = bulkImportRows.map(row => {
+      const status = row.imported ? 'ثبت شد' : row.errors.length ? 'خطا' : row.duplicate ? 'تکراری' : 'جدید';
+      const badgeClass = row.imported || (!row.errors.length && !row.duplicate) ? 'bulk-badge-new' : row.duplicate ? 'bulk-badge-duplicate' : 'bulk-badge-error';
+      const selectable = !row.imported && !row.duplicate && !row.errors.length;
+      return `
+        <div class="bulk-row">
+          <input type="checkbox" id="bulk-row-${row.index}" ${selectable ? 'checked' : 'disabled'} />
+          <div>
+            <div class="bulk-row-title">${escapeAttr(row.title || 'بدون عنوان')}</div>
+            <div class="bulk-row-meta">${escapeAttr(row.category)}${row.address ? ` | ${escapeAttr(row.address)}` : ''}${row.link ? `<br><span dir="ltr">${escapeAttr(row.link)}</span>` : ''}${row.errors.length ? `<br>${escapeAttr(row.errors.join('، '))}` : ''}</div>
+          </div>
+          <span class="bulk-badge ${badgeClass}">${status}</span>
+        </div>`;
+    }).join('');
+  }
+
+  async function previewBulkImport() {
+    const summary = document.getElementById('bulk-summary');
+    try {
+      if (!currentUser || !currentProfile?.is_admin) throw new Error('فقط مدیر سایت می‌تواند ورود گروهی انجام دهد.');
+      await loadAdminData();
+      const rawRows = parseBulkText(document.getElementById('bulk-text').value);
+      if (!rawRows.length) throw new Error('هیچ ردیفی در داده پیدا نشد.');
+      bulkImportRows = rawRows.map(normalizeBulkRow);
+      markBulkDuplicates(bulkImportRows);
+      renderBulkPreview();
+    } catch (error) {
+      bulkImportRows = [];
+      document.getElementById('bulk-preview').innerHTML = '';
+      document.getElementById('bulk-import-btn').disabled = true;
+      summary.textContent = 'خطا در خواندن داده: ' + error.message;
+    }
+  }
+
+  function handleBulkFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('bulk-text').value = String(reader.result || '');
+      previewBulkImport();
+    };
+    reader.onerror = () => {
+      document.getElementById('bulk-summary').textContent = 'خواندن فایل انجام نشد.';
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function clearBulkImport() {
+    bulkImportRows = [];
+    document.getElementById('bulk-file').value = '';
+    document.getElementById('bulk-text').value = '';
+    document.getElementById('bulk-summary').textContent = '';
+    document.getElementById('bulk-preview').innerHTML = '';
+    document.getElementById('bulk-import-btn').disabled = true;
+  }
+
+  async function runBulkImport() {
+    const summary = document.getElementById('bulk-summary');
+    const importBtn = document.getElementById('bulk-import-btn');
+    if (!currentUser || !currentProfile?.is_admin) {
+      summary.textContent = 'فقط مدیر سایت می‌تواند ورود گروهی انجام دهد.';
+      return;
+    }
+    const selected = bulkImportRows.filter(row => {
+      const checkbox = document.getElementById(`bulk-row-${row.index}`);
+      return checkbox && checkbox.checked && !row.duplicate && !row.errors.length && !row.imported;
+    });
+    if (!selected.length) {
+      summary.textContent = 'موردی برای ثبت انتخاب نشده است.';
+      return;
+    }
+    const publishNow = document.getElementById('bulk-publish').checked;
+    if (!confirm(`${selected.length} مورد وارد سایت شود؟${publishNow ? '\nاین موارد بلافاصله منتشر می‌شوند.' : '\nاین موارد در انتظار تأیید می‌مانند.'}`)) return;
+
+    importBtn.disabled = true;
+    summary.textContent = 'در حال ثبت موارد انتخاب‌شده...';
+    const username = currentProfile.username || currentUser.email.split('@')[0];
+    const payload = selected.map(row => ({
+      user_id: currentUser.id,
+      username,
+      title: row.title,
+      category: row.category,
+      description: row.description,
+      custom_html: row.description,
+      contact_link: encodeContactPayload(row.link, row.address, row.phone),
+      theme_color: row.theme_color,
+      is_approved: publishNow
+    }));
+
+    const { error } = await db.from('posts').insert(payload);
+    if (error) {
+      summary.textContent = 'ثبت گروهی انجام نشد: ' + error.message;
+      importBtn.disabled = false;
+      return;
+    }
+
+    selected.forEach(row => { row.imported = true; });
+    await loadAdminData();
+    await loadPosts();
+    renderBulkPreview();
+    summary.textContent += ` ${selected.length} مورد با موفقیت ثبت شد.`;
   }
 
   async function adminDeletePost(id) {
