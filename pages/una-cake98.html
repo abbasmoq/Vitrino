@@ -124,7 +124,18 @@ body{background:#f8f4ec}
  .social-bottom a{width:52px;height:52px}
  .cta{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;padding:16px 20px;text-align:center;font-size:1.05rem;border-radius:999px;box-shadow:0 16px 34px rgba(0,0,0,.22)}
 }
-picture.hero-pic{display:contents}@media(max-width:720px){picture.hero-pic{display:block;order:1}.hero-img{object-position:center center!important}}</style></head><body>
+picture.hero-pic{display:contents}@media(max-width:720px){picture.hero-pic{display:block;order:1}.hero-img{object-position:center center!important}}
+/* mobile banner smaller & centered (2026-12-30) */
+@media(max-width:720px){
+ .card{gap:12px;padding-top:12px}
+ picture.hero-pic{order:1;width:84%;margin:2px auto 0}
+ .hero-img{width:100%;height:33dvh;min-height:220px;max-height:340px;object-fit:contain;object-position:center;background:rgba(255,255,255,.55);border-radius:24px}
+ .copy h1{font-size:clamp(2.1rem,9.5vw,3rem)}
+ .copy p{font-size:.94rem;line-height:1.9}
+ .works{margin-top:12px}
+ .social-bottom a{width:48px;height:48px}
+}
+</style></head><body>
 <main class="card">
  <header class="top">
   <a class="brand" href="https://abbasmoq.github.io/Vitrino/">vitrino<b>.</b></a>
