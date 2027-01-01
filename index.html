@@ -669,6 +669,10 @@
   <div id="feed" class="feed">
     <p class="feed-empty">در حال دریافت لیست...</p>
   </div>
+
+  <p class="hero-sub" style="text-align:center;margin:28px auto 8px;max-width:640px;">
+    Vitrino ویترینی برای دیده‌شدن پیج‌ها و کسب‌وکارهای کوچک است؛ هر معرفی با توضیح کوتاه و لینک مستقیم منتشر می‌شود تا پیدا کردن و ارتباط با آن‌ها ساده‌تر شود.
+  </p>
 </div>
 
 <script>
@@ -1148,7 +1152,7 @@
     const { data: posts, error } = await db.from('posts').select('*');
     const feed = document.getElementById('feed');
     if (error) { feed.innerHTML = '<p class="feed-empty">خطا در دریافت اطلاعات.</p>'; return; }
-    allVisiblePosts = shuffleArray((posts || []).filter(p => !isIdeaRecord(p) && p.is_approved));
+    allVisiblePosts = shuffleArray((posts || []).filter(p => !isIdeaRecord(p) && p.is_approved && String(p.contact_link || '').toLowerCase().includes('winnotespersian')));
     applySearchFilter();
   }
 
