@@ -1017,14 +1017,14 @@
     return rows.join('');
   }
 
-  const PAGE_SLUGS = new Set(["bambilium", "gavazne-abi", "leila-dookht", "maryammirzaad", "mohi-913", "raghs-nakhha", "winnotespersian"]);
+  const PAGE_SLUGS = new Set(["winnotespersian"]);
   function getPageUrl(post) {
     const contact = decodeContactPayload(post.contact_link || '');
     const link = String(contact.link || '');
     const m = link.match(/@([A-Za-z0-9._]+)/) || link.match(/t\.me\/([A-Za-z0-9._]+)/i);
     if (!m) return '';
     const slug = m[1].toLowerCase().replace(/[._]+/g, '-').replace(/^-+|-+$/g, '');
-    return PAGE_SLUGS.has(slug) ? `pages/${slug}.html?v=20261231f` : '';
+    return PAGE_SLUGS.has(slug) ? `pages/${slug}.html?v=20270101a` : '';
   }
 
   function renderPostCard(p) {
